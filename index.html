@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timbangin — Asisten Pengambil Keputusan Remaja</title>
+
+  <!-- Google Fonts: Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            mono: ['Montserrat', 'sans-serif']
+          },
+          colors: {
+            cream: '#FFFDF7',
+            cardWarm: '#FFFBF2',
+            pastelPink: '#FFB5C2',
+            pastelMint: '#B5EAD7',
+            pastelLav: '#C7CEEA',
+            pastelButter: '#FFDAC1',
+            ink: '#4A4458',
+            inkMuted: '#7C738D'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --card-bg: #FFFFFF;
+      --card-warm: #FFFBF2;
+      --pink: #FFB5C2;
+      --pink-dark: #D9657E;
+      --mint: #B5EAD7;
+      --mint-dark: #389678;
+      --lavender: #C7CEEA;
+      --lavender-dark: #6370B8;
+      --butter: #FFDAC1;
+      --butter-dark: #C87842;
+      --border-soft: #EFE6F5;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    * { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+    html, body {
+      background-color: var(--bg-cream);
+      color: #4A4458;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, h4, .font-display, button, input, select, textarea, pre, code, svg, text {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Dekorasi Latar Pastel */
+    .bg-blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.42;
+      z-index: -1;
+      pointer-events: none;
+    }
+    .bg-blob-1 { width: 380px; height: 380px; background: var(--pink); top: -110px; left: -90px; }
+    .bg-blob-2 { width: 420px; height: 420px; background: var(--mint); bottom: -130px; right: -100px; }
+    .bg-blob-3 { width: 300px; height: 300px; background: var(--lavender); top: 45%; left: 50%; transform: translate(-50%, -50%); opacity: 0.25; }
+
+    /* Kartu & Efek Bouncy */
+    .gemoy-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 28px;
+      box-shadow: 0 10px 28px rgba(109, 121, 190, 0.10);
+      transition: transform 0.25s var(--spring), box-shadow 0.25s ease;
+    }
+    .gemoy-card-warm {
+      background: linear-gradient(180deg, #FFFFFF 0%, var(--card-warm) 100%);
+    }
+
+    .bouncy-btn {
+      transition: transform 0.28s var(--spring), box-shadow 0.22s ease, opacity 0.2s ease, background-color 0.2s ease;
+      user-select: none;
+    }
+    .bouncy-btn:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
+    .bouncy-btn:active:not(:disabled) { transform: translateY(1px) scale(0.95); }
+    .bouncy-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Animasi Maskot Jam Beker Tiko */
+    .clock-mascot { overflow: visible; transform-origin: center bottom; }
+    .clock-mascot.state-happy { animation: floatSoft 3s ease-in-out infinite; }
+    .clock-mascot.state-happy .eye-group { transform-origin: 60px 66px; animation: blinkEyes 4s infinite; }
+    .clock-mascot.state-thinking { animation: tiltThink 2s ease-in-out infinite; }
+    .clock-mascot .sweat-drop { opacity: 0; transition: opacity 0.25s ease; }
+    .clock-mascot.state-thinking .sweat-drop { opacity: 1; animation: sweatFall 1.2s ease-in infinite; }
+    .clock-mascot.state-excited { animation: bounceExcited 1.2s var(--spring) infinite; }
+    .clock-mascot.state-celebrate { animation: jumpCelebrate 0.58s var(--spring) infinite; }
+    .clock-mascot.state-celebrate .bell-left { transform-origin: 34px 28px; animation: ringBell 0.13s infinite alternate; }
+    .clock-mascot.state-celebrate .bell-right { transform-origin: 86px 28px; animation: ringBell 0.13s infinite alternate-reverse; }
+    .clock-mascot.state-celebrate .hammer { transform-origin: 60px 26px; animation: hammerHit 0.13s infinite alternate; }
+    .clock-mascot.state-warning { animation: shakeWarn 0.42s ease-in-out infinite; }
+
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes blinkEyes { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+    @keyframes tiltThink { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes sweatFall { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(13px); opacity: 0; } }
+    @keyframes bounceExcited { 0%, 100% { transform: translateY(0) scale(1); } 45% { transform: translateY(-7px) scale(1.04); } }
+    @keyframes jumpCelebrate { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-14px) rotate(-5deg); } 70% { transform: translateY(-9px) rotate(5deg); } }
+    @keyframes ringBell { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+    @keyframes hammerHit { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+    @keyframes shakeWarn { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+
+    /* Timbangan Fisika Interaktif */
+    .scale-stage {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 245px;
+      margin: 0 auto;
+    }
+    .scale-base {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      width: 152px; height: 22px;
+      background: linear-gradient(180deg, var(--lavender) 0%, #AEB8E0 100%);
+      border-radius: 14px 14px 8px 8px;
+    }
+    .scale-pillar {
+      position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+      width: 16px; height: 156px;
+      background: linear-gradient(90deg, #D9DFF5 0%, var(--lavender) 50%, #AEB8E0 100%);
+      border-radius: 10px;
+    }
+    .scale-pivot {
+      position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--butter); border: 4px solid #FFFFFF;
+      box-shadow: 0 4px 10px rgba(109, 121, 190, 0.25);
+      z-index: 6;
+    }
+    .scale-beam {
+      position: absolute; top: 58px; left: 50%;
+      width: 76%; max-width: 420px; height: 11px;
+      background: linear-gradient(90deg, var(--mint) 0%, var(--lavender) 50%, var(--pink) 100%);
+      border-radius: 999px;
+      transform-origin: center center;
+      transform: translateX(-50%) rotate(0deg);
+      transition: transform 0.65s var(--spring);
+      z-index: 4;
+    }
+    .pan-assembly {
+      position: absolute; top: 5px; width: 132px;
+      display: flex; flex-direction: column; align-items: center;
+      transform-origin: top center;
+      transition: transform 0.65s var(--spring);
+    }
+    .pan-assembly.left { left: -66px; }
+    .pan-assembly.right { right: -66px; }
+
+    .pan-strings { width: 92px; height: 52px; position: relative; }
+    .pan-strings::before, .pan-strings::after {
+      content: ""; position: absolute; top: 0; left: 50%;
+      width: 2.5px; height: 58px; background: #CFC5DA;
+      transform-origin: top center; border-radius: 2px;
+    }
+    .pan-strings::before { transform: translateX(-50%) rotate(25deg); }
+    .pan-strings::after { transform: translateX(-50%) rotate(-25deg); }
+
+    .pan-balls {
+      width: 120px; min-height: 46px; margin-bottom: -10px;
+      display: flex; flex-wrap: wrap-reverse; align-items: flex-end; justify-content: center;
+      gap: 3px; padding: 0 4px; z-index: 5;
+    }
+    .weight-ball {
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #FFFFFF;
+      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.12), 0 3px 7px rgba(0, 0, 0, 0.1);
+      animation: dropBounce 0.48s var(--spring) both;
+    }
+    .weight-ball.pros { background: linear-gradient(135deg, #9CE5CA 0%, #389678 100%); }
+    .weight-ball.cons { background: linear-gradient(135deg, #FFC2CD 0%, #D9657E 100%); }
+    .weight-ball.w-1 { width: 16px; height: 16px; font-size: 0.56rem; }
+    .weight-ball.w-2 { width: 20px; height: 20px; font-size: 0.62rem; }
+    .weight-ball.w-3 { width: 24px; height: 24px; font-size: 0.68rem; }
+    .weight-ball.w-4 { width: 29px; height: 29px; font-size: 0.74rem; border: 1.5px solid #FFF7D4; }
+    .weight-ball.w-5 { width: 34px; height: 34px; font-size: 0.82rem; border: 2px solid #FFF2B2; }
+
+    @keyframes dropBounce {
+      0% { opacity: 0; transform: translateY(-52px) scale(0.4); }
+      65% { opacity: 1; transform: translateY(4px) scale(1.1); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pan-bowl {
+      width: 124px; height: 24px; border-radius: 6px 6px 46px 46px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.95rem; z-index: 4;
+      box-shadow: 0 5px 10px rgba(109, 121, 190, 0.15);
+    }
+    .pan-bowl.pros { background: linear-gradient(180deg, var(--mint) 0%, #8FD9BE 100%); color: #1B5441; }
+    .pan-bowl.cons { background: linear-gradient(180deg, var(--pink) 0%, #F295A7 100%); color: #7A263A; }
+
+    /* Custom Checkbox (khusus Action Plan & Pengaturan) */
+    .custom-cb {
+      appearance: none; -webkit-appearance: none;
+      width: 20px; height: 20px; min-width: 20px;
+      border-radius: 7px; border: 2px solid #CFC3DB; background: #FFFFFF;
+      cursor: pointer; position: relative; margin-top: 2px;
+      transition: all 0.22s var(--spring);
+    }
+    .custom-cb:checked { background: var(--mint-dark); border-color: var(--mint-dark); }
+    .custom-cb:checked::after {
+      content: "✓"; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -52%); color: #FFFFFF; font-size: 0.78rem; font-weight: 900;
+    }
+
+    /* Segitiga Prioritas Interaktif */
+    #priorityTriangleSvg {
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    #priorityTriangleSvg:active { cursor: grabbing; }
+
+    input[type="range"].pastel-slider {
+      accent-color: #6370B8;
+      cursor: pointer;
+    }
+
+    /* Panel & Animasi */
+    .tab-panel { display: none; animation: fadeSlide 0.28s ease; }
+    .tab-panel.active { display: flex; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .pop-in { animation: popIn 0.32s var(--spring); }
+
+    @media (max-width: 640px) {
+      .scale-beam { width: 70%; }
+      .pan-assembly { width: 104px; }
+      .pan-assembly.left { left: -52px; }
+      .pan-assembly.right { right: -52px; }
+      .pan-bowl { width: 98px; }
+      .pan-balls { width: 98px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen text-ink pb-20">
+  <!-- Dekorasi Latar Belakang Pastel -->
+  <div class="bg-blob bg-blob-1"></div>
+  <div class="bg-blob bg-blob-2"></div>
+  <div class="bg-blob bg-blob-3"></div>
+
+  <!-- Confetti & Toast -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs"></div>
+
+  <main class="w-full max-w-7xl mx-auto px-3 sm:px-5 pt-4 flex flex-col gap-4">
+    <!-- =====================================================
+         1. HEADER ATAS: MASKOT TIKO + DILEMA + STATS CARD
+    ====================================================== -->
+    <header class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <!-- Kiri Atas: Maskot Jam Beker Tiko -->
+      <section class="lg:col-span-4 gemoy-card p-4 flex items-center gap-3 bg-gradient-to-br from-white to-[#F3F5FD]">
+        <div id="mascotTap" class="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 flex items-center justify-center cursor-pointer" title="Klik Tiko si Jam Beker!">
+          <svg id="clockMascot" class="clock-mascot state-happy w-24 h-24 sm:w-28 sm:h-28" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- Kaki kecil -->
+            <ellipse cx="42" cy="105" rx="9" ry="6" fill="#C7CEEA" stroke="#4A4458" stroke-width="2.5" />
+            <ellipse cx="78" cy="105" rx="9" ry="6" fill="#C7CEEA" stroke="#4A4458" stroke-width="2.5" />
+            <!-- Tangan kecil -->
+            <path d="M23 68 Q11 63 14 54" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" />
+            <circle cx="14" cy="53" r="4" fill="#FFB5C2" stroke="#4A4458" stroke-width="2" />
+            <path d="M97 68 Q109 63 106 54" fill="none" stroke="#4A4458" stroke-width="3" stroke-linecap="round" />
+            <circle cx="106" cy="53" r="4" fill="#FFB5C2" stroke="#4A4458" stroke-width="2" />
+            <!-- Dua Lonceng -->
+            <g class="bell-left">
+              <path d="M24 38 A14 14 0 0 1 46 24 Z" fill="#FFDAC1" stroke="#4A4458" stroke-width="2.5" stroke-linejoin="round" />
+              <line x1="35" y1="31" x2="41" y2="39" stroke="#4A4458" stroke-width="2.5" />
+            </g>
+            <g class="bell-right">
+              <path d="M96 38 A14 14 0 0 0 74 24 Z" fill="#FFDAC1" stroke="#4A4458" stroke-width="2.5" stroke-linejoin="round" />
+              <line x1="85" y1="31" x2="79" y2="39" stroke="#4A4458" stroke-width="2.5" />
+            </g>
+            <!-- Pemukul Lonceng -->
+            <g class="hammer">
+              <line x1="60" y1="28" x2="60" y2="16" stroke="#4A4458" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="60" cy="14" r="4.5" fill="#B5EAD7" stroke="#4A4458" stroke-width="2.5" />
+            </g>
+            <!-- Badan Jam -->
+            <circle cx="60" cy="66" r="38" fill="#FFB5C2" stroke="#4A4458" stroke-width="3" />
+            <circle cx="60" cy="66" r="30" fill="#FFFDF7" stroke="#4A4458" stroke-width="2" />
+            <!-- Titik angka jam -->
+            <circle cx="60" cy="41" r="1.8" fill="#C7CEEA" />
+            <circle cx="85" cy="66" r="1.8" fill="#C7CEEA" />
+            <circle cx="60" cy="91" r="1.8" fill="#C7CEEA" />
+            <circle cx="35" cy="66" r="1.8" fill="#C7CEEA" />
+            <!-- Jarum Jam -->
+            <line x1="60" y1="53" x2="60" y2="45" stroke="#C7CEEA" stroke-width="2.2" stroke-linecap="round" />
+            <line x1="60" y1="53" x2="66" y2="50" stroke="#B5EAD7" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Pipi Merona -->
+            <ellipse cx="42" cy="72" rx="5.5" ry="3.2" fill="#FFB5C2" opacity="0.85" />
+            <ellipse cx="78" cy="72" rx="5.5" ry="3.2" fill="#FFB5C2" opacity="0.85" />
+            <!-- Keringat (Saat Berpikir) -->
+            <path class="sweat-drop" d="M84 48 Q88 54 84 57 Q80 54 84 48 Z" fill="#9BD7F5" stroke="#4A4458" stroke-width="1.4" />
+            <!-- Mata & Mulut Dinamis -->
+            <g id="mascotEyes" class="eye-group">
+              <circle cx="48" cy="64" r="3.5" fill="#4A4458" />
+              <circle cx="49.2" cy="62.8" r="1.2" fill="#FFFFFF" />
+              <circle cx="72" cy="64" r="3.5" fill="#4A4458" />
+              <circle cx="73.2" cy="62.8" r="1.2" fill="#FFFFFF" />
+            </g>
+            <path id="mascotMouth" d="M53 74 Q60 80 67 74" fill="none" stroke="#4A4458" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#FFDAC1] text-[#7A4522]">⏰ Tiko AI</span>
+            <span id="tikoMoodChip" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#ECFBF5] text-[#1D5542]">Siap Bantu!</span>
+          </div>
+          <div id="mascotBubble" class="bg-white border-2 border-[#C7CEEA] rounded-2xl p-2.5 text-xs sm:text-sm font-bold leading-snug shadow-sm">
+            Hai! Aku Tiko ⏰ Pros & Cons sekarang terisi OTOMATIS dari Spreadsheet & Kalendermu. Tulis dilemamu lalu klik Analisis ya!
+          </div>
+        </div>
+      </section>
+
+      <!-- Tengah Atas: Brand, Input Dilema, Contoh Cepat & Label 2 Pilihan -->
+      <section class="lg:col-span-5 gemoy-card gemoy-card-warm p-4 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink flex items-center gap-2">
+              ⚖️ Timbangin
+            </h1>
+            <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FFF0F3] text-[#842D41] border border-[#FFB5C2]">
+              Anti Decision Fatigue ✨
+            </span>
+          </div>
+          <p class="text-xs font-bold text-inkMuted mt-0.5">
+            Asisten pengambil keputusan otomatis berbasis Spreadsheet, Kalender & Tiko AI.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <input
+            type="text"
+            id="dilemmaInput"
+            class="w-full px-4 py-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#C7CEEA] focus:border-[#6370B8] focus:bg-white outline-none text-sm font-bold text-ink placeholder-[#ABA0BA] transition"
+            placeholder="Tulis dilemamu hari ini... (misal: Ikut nongkrong malam ini padahal besok ulangan)"
+          />
+
+          <!-- Contoh Cepat Dilema Remaja -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" class="example-dilemma-btn bouncy-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#FFF0F3] border border-[#FFB5C2] text-[#7D273B]">
+              Nongkrong padahal besok ulangan
+            </button>
+            <button type="button" class="example-dilemma-btn bouncy-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#ECFBF5] border border-[#B5EAD7] text-[#1D5542]">
+              Beli sepatu baru atau nabung
+            </button>
+            <button type="button" class="example-dilemma-btn bouncy-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#F3F5FD] border border-[#C7CEEA] text-[#353D6E]">
+              Begadang mabar game
+            </button>
+          </div>
+
+          <!-- Label 2 Pilihan + Tombol Analisis Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-5 flex items-center gap-1">
+              <input type="text" id="optLeftName" value="YA" title="Label Opsi Kiri" class="w-full text-center font-extrabold text-xs px-2.5 py-2 rounded-xl bg-[#ECFBF5] border-2 border-[#B5EAD7] text-[#1D5542] outline-none focus:border-[#389678]" />
+              <span class="text-[10px] font-black text-inkMuted">vs</span>
+              <input type="text" id="optRightName" value="TIDAK" title="Label Opsi Kanan" class="w-full text-center font-extrabold text-xs px-2.5 py-2 rounded-xl bg-[#FFF0F3] border-2 border-[#FFB5C2] text-[#842D41] outline-none focus:border-[#D9657E]" />
+            </div>
+            <button
+              type="button"
+              id="stage1AnalyzeBtn"
+              class="sm:col-span-7 bouncy-btn px-4 py-2 rounded-2xl bg-gradient-to-r from-[#C7CEEA] to-[#AEB8E5] text-[#2F3766] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"
+            >
+              ✨ Analisis Dilema dengan Tiko
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kanan Atas: Decision Stats, Level Card & Status Spreadsheet -->
+      <section class="lg:col-span-3 gemoy-card p-4 flex flex-col justify-between gap-2 bg-gradient-to-br from-white to-[#FFF5EE]">
+        <div class="flex items-center justify-between gap-2">
+          <span id="levelBadge" class="px-2.5 py-1 rounded-full bg-[#FFDAC1] text-[#7A4522] text-xs font-black">⭐ Lv. 1</span>
+          <span id="pointsBadge" class="px-2.5 py-1 rounded-full bg-white border border-[#C7CEEA] text-[#6370B8] text-xs font-black">0 Poin</span>
+        </div>
+
+        <div>
+          <div class="flex items-baseline justify-between gap-1">
+            <strong id="levelTitle" class="font-display text-base text-ink">Pemula Bijak</strong>
+            <span id="progressText" class="text-[11px] font-extrabold text-inkMuted">0 / 100 XP</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#EFE6F5] overflow-hidden mt-1">
+            <div id="levelProgressFill" class="h-full rounded-full bg-gradient-to-r from-[#389678] to-[#6370B8] transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5 pt-1.5 border-t border-dashed border-[#EFE6F5]">
+          <div class="flex items-center justify-between text-xs font-extrabold text-inkMuted">
+            <span id="consistencyText">🎯 Rasional: 0%</span>
+            <span id="cloudBadgeMini" class="text-[11px] text-[#6370B8]">💾 Lokal</span>
+          </div>
+          <!-- Indikator Status Koneksi Spreadsheet -->
+          <button type="button" id="headerSheetStatusBtn" class="bouncy-btn w-full px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-between bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41]">
+            <span id="headerSheetStatusText">📊 Spreadsheet: Belum Terhubung</span>
+            <span>→</span>
+          </button>
+        </div>
+      </section>
+    </header>
+
+    <!-- =====================================================
+         2. NAVIGASI 5 TAB RAPI
+    ====================================================== -->
+    <nav class="gemoy-card p-2 grid grid-cols-2 sm:grid-cols-5 gap-2" role="tablist">
+      <button type="button" class="nav-tab bouncy-btn active py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#C7CEEA] to-[#DCE1F8] text-[#2F3766] shadow-sm" data-tab="tab-timbang">
+        ⚖️ Timbang
+      </button>
+      <button type="button" class="nav-tab bouncy-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-inkMuted hover:bg-[#FFFDF7]" data-tab="tab-multi">
+        🔀 Multi-Opsi
+      </button>
+      <button type="button" class="nav-tab bouncy-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-inkMuted hover:bg-[#FFFDF7]" data-tab="tab-calendar">
+        📅 Kalender & Riwayat
+      </button>
+      <button type="button" class="nav-tab bouncy-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-inkMuted hover:bg-[#FFFDF7]" data-tab="tab-sheets">
+        📊 Spreadsheet
+      </button>
+      <button type="button" class="nav-tab bouncy-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 text-inkMuted hover:bg-[#FFFDF7] relative col-span-2 sm:col-span-1" data-tab="tab-goals-profile">
+        🎯 Goals & Profil <span id="notifCountBadge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-[#D9657E] text-white">0</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================
+         TAB 1: ⚖️ TIMBANG (OTOMATIS SPREADSHEET + KALENDER + TIKO)
+    ====================================================== -->
+    <section id="tab-timbang" class="tab-panel active flex-col gap-4">
+      <!-- Hasil Analisis Tahap 1 Tiko (Muncul setelah klik Analisis) -->
+      <div id="stage1ResultCard" class="hidden gemoy-card p-4 sm:p-5 bg-gradient-to-br from-[#F3F5FD] to-white border-[#C7CEEA] flex-col gap-3 pop-in">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="font-display text-base sm:text-lg font-bold text-[#353D6E] flex items-center gap-2">
+            ✨ Analisis Konteks Tiko (Tahap 1)
+          </h2>
+          <span id="stage1SourceBadge" class="text-[11px] font-black px-3 py-1 rounded-full bg-white border border-[#C7CEEA] text-[#6370B8]">Tiko AI</span>
+        </div>
+        <p id="stage1SummaryText" class="text-sm font-bold text-ink leading-relaxed"></p>
+        <div id="stage1BiasWarning" class="hidden px-3.5 py-2.5 rounded-2xl bg-[#FFF0F3] border border-[#FFB5C2] text-xs sm:text-sm font-bold text-[#842D41]"></div>
+        <div id="stage1WinWinBox" class="hidden p-3 rounded-2xl bg-[#ECFBF5] border border-[#B5EAD7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wide text-[#1D5542]">💡 Saran Alternatif Jalan Tengah (Win-Win):</span>
+            <p id="stage1WinWinText" class="text-sm font-extrabold text-[#184B39] mt-0.5"></p>
+          </div>
+          <button type="button" id="applyWinWinBtn" class="bouncy-btn px-3.5 py-2 rounded-xl bg-[#B5EAD7] text-[#184B39] text-xs font-black flex-shrink-0">
+            ✨ Pakai Jalan Tengah
+          </button>
+        </div>
+      </div>
+
+      <!-- BAGIAN TENGAH: TIMBANGAN FISIKA + SEGITIGA PRIORITAS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Kiri (7 kolom): Timbangan Fisika Interaktif -->
+        <div class="lg:col-span-7 gemoy-card p-4 sm:p-5 flex flex-col items-center justify-between gap-3">
+          <div class="w-full flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-inkMuted">⚖️ Timbangan Otomatis (Spreadsheet + Kalender + Tiko)</span>
+            <button type="button" id="resetSimBtn" class="bouncy-btn px-3 py-1 rounded-full text-xs font-extrabold bg-[#FFFDF7] border border-[#EFE6F5] text-inkMuted">🔄 Reset Dilema</button>
+          </div>
+
+          <!-- Indikator Persentase Real-time -->
+          <div class="w-full flex items-center justify-between gap-3">
+            <div id="prosStatPill" class="flex-1 px-3 py-2.5 rounded-2xl bg-[#ECFBF5] border-2 border-[#B5EAD7] text-[#1D5542] text-center transition-transform">
+              <div id="prosPctText" class="font-display text-2xl sm:text-3xl font-bold leading-tight">50%</div>
+              <div id="prosWeightText" class="text-[11px] font-extrabold opacity-90">YA • Skor 0</div>
+            </div>
+            <div class="hidden sm:flex flex-col items-center text-center px-1">
+              <span class="text-[10px] font-extrabold text-inkMuted">Sumber Aktif</span>
+              <span id="activeSourcesSummary" class="mt-0.5 text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#F3F5FD] text-[#6370B8]">📅 Kalender</span>
+            </div>
+            <div id="consStatPill" class="flex-1 px-3 py-2.5 rounded-2xl bg-[#FFF0F3] border-2 border-[#FFB5C2] text-[#842D41] text-center transition-transform">
+              <div id="consPctText" class="font-display text-2xl sm:text-3xl font-bold leading-tight">50%</div>
+              <div id="consWeightText" class="text-[11px] font-extrabold opacity-90">TIDAK • Skor 0</div>
+            </div>
+          </div>
+
+          <!-- Visual Timbangan Fisika -->
+          <div class="scale-stage">
+            <div class="scale-pivot"></div>
+            <div class="scale-pillar"></div>
+            <div class="scale-base"></div>
+            <div id="scaleBeam" class="scale-beam">
+              <div id="panLeft" class="pan-assembly left">
+                <div class="pan-strings"></div>
+                <div id="prosBalls" class="pan-balls"></div>
+                <div class="pan-bowl pros">+</div>
+                <span id="panLeftLabel" class="mt-1.5 font-display text-xs font-bold px-3 py-0.5 rounded-full bg-[#ECFBF5] border border-[#B5EAD7] text-[#1D5542] max-w-[120px] truncate">YA</span>
+              </div>
+              <div id="panRight" class="pan-assembly right">
+                <div class="pan-strings"></div>
+                <div id="consBalls" class="pan-balls"></div>
+                <div class="pan-bowl cons">-</div>
+                <span id="panRightLabel" class="mt-1.5 font-display text-xs font-bold px-3 py-0.5 rounded-full bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41] max-w-[120px] truncate">TIDAK</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kanan (5 kolom): Segitiga Prioritas Interaktif -->
+        <div class="lg:col-span-5 gemoy-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="font-display text-base font-bold text-ink">🔺 Segitiga Prioritas</h2>
+              <p class="text-[11px] font-bold text-inkMuted">Geser titik / slider (total 100%). Otomatis terekspor ke Spreadsheet!</p>
+            </div>
+            <span id="dominantZoneBadge" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-[#FFDAC1] text-[#7A4522]">Seimbang</span>
+          </div>
+
+          <!-- SVG Segitiga Interaktif -->
+          <div class="flex flex-col items-center">
+            <svg id="priorityTriangleSvg" viewBox="0 0 360 285" class="w-full max-w-[260px] h-auto">
+              <defs>
+                <linearGradient id="triGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF0F3" />
+                  <stop offset="55%" stop-color="#FFFDF7" />
+                  <stop offset="100%" stop-color="#ECFBF5" />
+                </linearGradient>
+              </defs>
+              <polygon points="180,32 48,252 312,252" fill="url(#triGrad)" stroke="#C7CEEA" stroke-width="4" stroke-linejoin="round" />
+              <polygon points="180,106 114,216 246,216" fill="none" stroke="#EFE6F5" stroke-width="2" stroke-dasharray="5,5" />
+              <line id="triLine1" x1="180" y1="178" x2="180" y2="32" stroke="#FFB5C2" stroke-width="2.5" opacity="0.85" />
+              <line id="triLine2" x1="180" y1="178" x2="48" y2="252" stroke="#B5EAD7" stroke-width="2.5" opacity="0.85" />
+              <line id="triLine3" x1="180" y1="178" x2="312" y2="252" stroke="#C7CEEA" stroke-width="2.5" opacity="0.85" />
+              <circle cx="180" cy="32" r="9" fill="#FFB5C2" stroke="#FFFFFF" stroke-width="3" />
+              <circle cx="48" cy="252" r="9" fill="#B5EAD7" stroke="#FFFFFF" stroke-width="3" />
+              <circle cx="312" cy="252" r="9" fill="#C7CEEA" stroke="#FFFFFF" stroke-width="3" />
+              <text id="svgLabel1" x="180" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="#842D41">Urgensi (34%)</text>
+              <text id="svgLabel2" x="18" y="276" text-anchor="start" font-size="12" font-weight="800" fill="#1D5542">Dampak (33%)</text>
+              <text id="svgLabel3" x="342" y="276" text-anchor="end" font-size="12" font-weight="800" fill="#353D6E">Kesiapan (33%)</text>
+              <g id="triHandle" transform="translate(180, 178)">
+                <circle r="17" fill="#FFDAC1" opacity="0.45" />
+                <circle r="10" fill="#6370B8" stroke="#FFFFFF" stroke-width="3" />
+                <circle r="3" fill="#FFFFFF" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- 3 Slider & Nama Sudut Dapat Diedit -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2 bg-[#FFF0F3] px-2.5 py-1.5 rounded-xl border border-[#FFB5C2]">
+              <input type="text" id="triName1" value="Urgensi" class="w-24 bg-white/80 px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-[#842D41] outline-none" />
+              <input type="range" id="triSlider1" min="0" max="100" value="34" class="pastel-slider flex-1" />
+              <span id="triPct1" class="text-[11px] font-black text-[#842D41] w-8 text-right">34%</span>
+            </div>
+            <div class="flex items-center gap-2 bg-[#ECFBF5] px-2.5 py-1.5 rounded-xl border border-[#B5EAD7]">
+              <input type="text" id="triName2" value="Dampak" class="w-24 bg-white/80 px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-[#1D5542] outline-none" />
+              <input type="range" id="triSlider2" min="0" max="100" value="33" class="pastel-slider flex-1" />
+              <span id="triPct2" class="text-[11px] font-black text-[#1D5542] w-8 text-right">33%</span>
+            </div>
+            <div class="flex items-center gap-2 bg-[#F3F5FD] px-2.5 py-1.5 rounded-xl border border-[#C7CEEA]">
+              <input type="text" id="triName3" value="Kesiapan" class="w-24 bg-white/80 px-2 py-0.5 rounded-lg text-[11px] font-extrabold text-[#353D6E] outline-none" />
+              <input type="range" id="triSlider3" min="0" max="100" value="33" class="pastel-slider flex-1" />
+              <span id="triPct3" class="text-[11px] font-black text-[#353D6E] w-8 text-right">33%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER AJAKAN HUBUNGKAN SPREADSHEET (Muncul jika Spreadsheet belum terhubung) -->
+      <div id="sheetNotConnectedBanner" class="gemoy-card p-4 bg-gradient-to-r from-[#FFF5EE] via-[#FFFDF7] to-[#F3F5FD] border-[#FFDAC1] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#FFDAC1] flex items-center justify-center text-xl flex-shrink-0">📊</div>
+          <div>
+            <strong class="text-sm font-black text-[#7A4522]">Spreadsheet Belum Terhubung!</strong>
+            <p class="text-xs font-bold text-inkMuted">
+              Alasan Pros & Cons beserta Skala 1–5 akan masuk otomatis setelah Spreadsheet terhubung (saat ini baru agenda Kalender yang aktif).
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="quickDemoConnectBtn" class="bouncy-btn px-3.5 py-2 rounded-2xl bg-[#B5EAD7] text-[#184B39] text-xs font-black shadow-sm">
+            ⚡ Simulasikan Koneksi Spreadsheet
+          </button>
+          <button type="button" id="goToSheetsTabBtn" class="bouncy-btn px-3.5 py-2 rounded-2xl bg-[#C7CEEA] text-[#2F3766] text-xs font-black">
+            📊 Buka Tab Spreadsheet
+          </button>
+        </div>
+      </div>
+
+      <!-- DAFTAR PROS & CONS OTOMATIS (READ-ONLY, TANPA INPUT MANUAL & TANPA CHECKBOX) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Kolom Kiri: (+) PROS OTOMATIS -->
+        <div class="gemoy-card p-4 sm:p-5 border-[#B5EAD7] flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 id="prosColTitle" class="font-display text-base sm:text-lg font-bold text-[#1D5542]">➕ PROS Otomatis (Mendukung YA)</h3>
+              <p class="text-[11px] font-bold text-inkMuted">Terisi otomatis dari 📊 Spreadsheet, 📅 Kalender & 🤖 Tiko (Skala 1–5)</p>
+            </div>
+            <span id="prosCountBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#ECFBF5] text-[#1D5542] border border-[#B5EAD7]">0 alasan</span>
+          </div>
+          <div id="prosList" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <!-- Kolom Kanan: (-) CONS OTOMATIS -->
+        <div class="gemoy-card p-4 sm:p-5 border-[#FFB5C2] flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 id="consColTitle" class="font-display text-base sm:text-lg font-bold text-[#842D41]">➖ CONS Otomatis (Mendukung TIDAK)</h3>
+              <p class="text-[11px] font-bold text-inkMuted">Terisi otomatis dari 📊 Spreadsheet, 📅 Kalender & 🤖 Tiko (Skala 1–5)</p>
+            </div>
+            <span id="consCountBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#FFF0F3] text-[#842D41] border border-[#FFB5C2]">0 alasan</span>
+          </div>
+          <div id="consList" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- KONTROL PENDUKUNG KOMPAK (Emosi, Urgensi/Deadline, Confidence Meter) -->
+      <details class="gemoy-card gemoy-card-warm p-4" open>
+        <summary class="font-display text-sm sm:text-base font-bold text-ink cursor-pointer select-none flex items-center justify-between">
+          <span>🫧 Cek Emosi, Urgensi & Keyakinan (Klik untuk lipat/buka)</span>
+          <span id="quickContextBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#ECFBF5] text-[#1D5542]">😌 Tenang • Yakin 70%</span>
+        </summary>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3.5 pt-3 border-t border-dashed border-[#EFE6F5]">
+          <!-- Emotional Check-in -->
+          <div>
+            <label class="block text-xs font-extrabold text-inkMuted mb-1.5">Emotional Check-in</label>
+            <div id="emotionGroup" class="flex flex-wrap gap-1.5">
+              <button type="button" class="emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#B5EAD7] text-[#184B39] border border-[#389678]" data-val="Tenang">😌 Tenang</button>
+              <button type="button" class="emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="FOMO">👀 FOMO</button>
+              <button type="button" class="emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="Stres">😰 Stres</button>
+              <button type="button" class="emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="Terburu-buru">⚡ Terburu-buru</button>
+              <button type="button" class="emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="Bersemangat">🤩 Bersemangat</button>
+            </div>
+          </div>
+
+          <!-- Urgensi & Deadline -->
+          <div>
+            <label class="block text-xs font-extrabold text-inkMuted mb-1.5">Urgensi & Batas Waktu</label>
+            <div id="urgencyGroup" class="flex flex-wrap gap-1.5 mb-2">
+              <button type="button" class="urgency-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#B5EAD7] text-[#184B39] border border-[#389678]" data-val="Santai">Santai</button>
+              <button type="button" class="urgency-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="Hari Ini">Hari Ini</button>
+              <button type="button" class="urgency-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]" data-val="Darurat">🚨 Darurat</button>
+            </div>
+            <input type="datetime-local" id="deadlineInput" class="w-full px-3 py-1.5 rounded-xl bg-white border-2 border-[#EFE6F5] text-xs font-bold outline-none" />
+          </div>
+
+          <!-- Confidence Meter -->
+          <div>
+            <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+              <span class="text-inkMuted">Confidence Meter</span>
+              <span id="confidenceLabel" class="text-[#6370B8]">70% • Cukup Yakin</span>
+            </div>
+            <input type="range" id="confidenceSlider" min="0" max="100" value="70" class="pastel-slider w-full" />
+            <p id="confidenceTip" class="text-[11px] font-bold text-inkMuted mt-1">Keyakinanmu cukup solid!</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ANALISIS ULANG TIKO (TAHAP 2), ACTION PLAN & KEPUTUSAN AKHIR -->
+      <div class="gemoy-card gemoy-card-warm p-5 flex flex-col items-center gap-4 border-[#C7CEEA]">
+        <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-ink">🔍 Analisis Ulang & Keputusan Akhir</h2>
+            <p class="text-xs sm:text-sm font-bold text-inkMuted">Minta Tiko mengecek objektivitas hasil timbangan + Segitiga Prioritas sebelum memutuskan.</p>
+          </div>
+          <button
+            type="button"
+            id="stage2ReanalyzeBtn"
+            class="bouncy-btn w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FFDAC1] to-[#F6BE98] text-[#784320] font-black text-sm shadow-md"
+          >
+            🔍 Analisis Ulang Hasil Akhir oleh Tiko
+          </button>
+        </div>
+
+        <!-- Hasil Analisis Ulang Tiko + Action Plan -->
+        <div id="stage2ResultCard" class="hidden w-full rounded-3xl bg-white border-2 border-[#C7CEEA] p-4 sm:p-5 flex-col gap-3 pop-in shadow-sm">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="font-display text-base font-bold text-[#353D6E]">🧠 Reality Check & Rekomendasi Tiko</h3>
+            <span id="stage2RecBadge" class="px-3.5 py-1 rounded-full text-xs font-black bg-[#ECFBF5] text-[#1D5542] border border-[#B5EAD7]">Rekomendasi: YA</span>
+          </div>
+          <div id="stage2RealityBox" class="p-3.5 rounded-2xl bg-[#FFF5EE] border-2 border-[#FFDAC1] text-xs sm:text-sm font-bold text-[#784320]"></div>
+          <p id="stage2ReasonText" class="text-sm font-bold text-ink leading-relaxed"></p>
+          <div class="p-3.5 rounded-2xl bg-[#F3F5FD] border border-[#C7CEEA]">
+            <strong class="text-xs sm:text-sm font-black text-[#353D6E] block mb-2">🚀 Action Plan (3 Langkah Konkret):</strong>
+            <div id="stage2ActionPlanList" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 2 Tombol Keputusan Akhir -->
+        <div class="w-full pt-3 border-t-2 border-dashed border-[#EFE6F5] flex flex-col items-center gap-3 text-center">
+          <h3 class="font-display text-lg font-bold text-ink">🌟 Keputusan Akhir Kamu</h3>
+          <p class="text-xs sm:text-sm font-bold text-inkMuted">
+            Sesuai hasil timbangan = <strong>+20 Poin & Konfeti 🎉</strong> • Melawan hitungan logika = <strong>-10 Poin</strong>
+          </p>
+          <div id="finalButtonsWrap" class="w-full max-w-xl flex flex-wrap justify-center gap-3"></div>
+
+          <!-- Feedback Banner -->
+          <div id="finalResultBanner" class="hidden w-full max-w-2xl p-4 rounded-3xl border-2 flex-col items-center gap-2 pop-in">
+            <strong id="finalResultTitle" class="font-display text-lg"></strong>
+            <p id="finalResultMsg" class="text-sm font-bold"></p>
+            <span id="finalPointsTag" class="px-3.5 py-1 rounded-full text-xs font-black bg-white shadow-sm"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 2: 🔀 MULTI-OPSI (BANDINGKAN 2–4 ALTERNATIF)
+    ====================================================== -->
+    <section id="tab-multi" class="tab-panel flex-col gap-4">
+      <div class="gemoy-card gemoy-card-warm p-4 sm:p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-bold text-ink">🔀 Perbandingan Multi-Opsi (2–4 Alternatif)</h2>
+            <p class="text-xs sm:text-sm font-bold text-inkMuted">Bandingkan 2 hingga 4 pilihan sekaligus menggunakan bobot Segitiga Prioritasmu (Skala 1–5).</p>
+          </div>
+          <button type="button" id="addMultiOptionBtn" class="bouncy-btn px-4 py-2 rounded-2xl bg-[#B5EAD7] text-[#184B39] text-xs font-black">
+            + Tambah Alternatif (Maks 4)
+          </button>
+        </div>
+        <div id="multiComparisonBars" class="flex flex-col gap-2.5 bg-[#FFFDF7] p-4 rounded-2xl border-2 border-[#EFE6F5]"></div>
+        <div id="multiOptionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 3: 📅 KALENDER & RIWAYAT (+ AGENDA OTOMATIS & REFLEKSI)
+    ====================================================== -->
+    <section id="tab-calendar" class="tab-panel flex-col gap-4">
+      <!-- Form Tambah Agenda Kalender (Otomatis menyuplai alasan YA/TIDAK ke timbangan!) -->
+      <div class="gemoy-card gemoy-card-warm p-4 sm:p-5 flex flex-col gap-3">
+        <div>
+          <h2 class="font-display text-lg font-bold text-ink">📅 Agenda Kalender Otomatis → Timbangan</h2>
+          <p class="text-xs sm:text-sm font-bold text-inkMuted">
+            Setiap jadwal di bawah ini OTOMATIS masuk ke daftar Pros (YA) atau Cons (TIDAK) di halaman Timbang!
+          </p>
+        </div>
+        <form id="agendaForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-4">
+            <label class="block text-xs font-extrabold text-inkMuted mb-1">Nama Agenda / Jadwal</label>
+            <input type="text" id="agendaTitleInput" required placeholder="Misal: Ulangan Harian Fisika Besok" class="w-full px-3.5 py-2 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs sm:text-sm font-bold outline-none" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-extrabold text-inkMuted mb-1">Tanggal</label>
+            <input type="date" id="agendaDateInput" required class="w-full px-3 py-2 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs sm:text-sm font-bold outline-none" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-xs font-extrabold text-inkMuted mb-1">Dampak ke Keputusan</label>
+            <select id="agendaImpactInput" class="w-full px-3 py-2 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs sm:text-sm font-bold outline-none">
+              <option value="CON">➖ Mendukung TIDAK (Cons)</option>
+              <option value="PRO">➕ Mendukung YA (Pros)</option>
+            </select>
+          </div>
+          <div class="lg:col-span-1">
+            <label class="block text-xs font-extrabold text-inkMuted mb-1">Skala</label>
+            <select id="agendaScaleInput" class="w-full px-2 py-2 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs sm:text-sm font-black outline-none">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <button type="submit" class="bouncy-btn w-full py-2.5 rounded-2xl bg-[#B5EAD7] text-[#184B39] font-black text-xs sm:text-sm">+ Tambah Agenda</button>
+          </div>
+        </form>
+
+        <!-- Daftar Agenda Aktif -->
+        <div id="agendaListWrap" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-1"></div>
+      </div>
+
+      <!-- Kalender Bulanan Interaktif -->
+      <div class="gemoy-card p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="calPrevBtn" class="bouncy-btn px-3 py-1.5 rounded-full bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-extrabold">◀ Bulan Lalu</button>
+          <h3 id="calMonthTitle" class="font-display text-base sm:text-lg font-bold">Desember 2026</h3>
+          <button type="button" id="calNextBtn" class="bouncy-btn px-3 py-1.5 rounded-full bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-extrabold">Bulan Depan ▶</button>
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-black text-inkMuted">
+          <div>Min</div><div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div>
+        </div>
+        <div id="calDaysGrid" class="grid grid-cols-7 gap-1.5 text-center"></div>
+        <div class="flex items-center justify-between flex-wrap gap-2 text-[11px] font-extrabold text-inkMuted">
+          <div class="flex gap-3 flex-wrap">
+            <span>🟢 Keputusan Rasional</span>
+            <span>🩷 Keputusan Impulsif</span>
+            <span>🟣 Agenda Kalender</span>
+          </div>
+          <button type="button" id="showAllDatesBtn" class="text-[#6370B8] hover:underline">Tampilkan Semua Tanggal</button>
+        </div>
+      </div>
+
+      <!-- Grafik Rasio & Riwayat Keputusan -->
+      <div class="gemoy-card p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 id="historyFilterHeading" class="font-display text-base sm:text-lg font-bold text-ink">📜 Riwayat Keputusan & Refleksi</h3>
+          <button type="button" id="clearHistoryBtn" class="bouncy-btn px-3.5 py-1.5 rounded-full bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41] text-xs font-black">🗑️ Reset Riwayat</button>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-black mb-1">
+            <span id="histRationalText" class="text-[#389678]">🧠 Sesuai Logika: 0%</span>
+            <span id="histImpulsiveText" class="text-[#D9657E]">⚡ Melawan Logika: 0%</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-[#EFE6F5] overflow-hidden flex">
+            <div id="histRationalBar" class="bg-[#389678] transition-all duration-500" style="width:50%"></div>
+            <div id="histImpulsiveBar" class="bg-[#D9657E] transition-all duration-500" style="width:50%"></div>
+          </div>
+        </div>
+        <div id="historyList" class="flex flex-col gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 4: 📊 SPREADSHEET (PUSAT KONEKSI & EKSPOR DATA)
+    ====================================================== -->
+    <section id="tab-sheets" class="tab-panel flex-col gap-4">
+      <!-- Status & Tombol Cepat Demo -->
+      <div class="gemoy-card gemoy-card-warm p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-ink">📊 Pusat Koneksi Spreadsheet & Excel</h2>
+          <p class="text-xs sm:text-sm font-bold text-inkMuted">
+            Hubungkan Spreadsheet untuk mengisi alasan Pros & Cons (Skala 1–5) secara otomatis ke timbangan!
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="connectDemoSheetBtn" class="bouncy-btn px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#B5EAD7] to-[#8FD9BE] text-[#184B39] text-xs sm:text-sm font-black shadow-sm">
+            ⚡ Hubungkan Demo Spreadsheet
+          </button>
+          <button type="button" id="disconnectSheetBtn" class="hidden bouncy-btn px-3.5 py-2.5 rounded-2xl bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41] text-xs font-black">
+            🔌 Putuskan Koneksi
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Cara Koneksi Spreadsheet -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Cara 1: Link Published CSV Google Sheets -->
+        <div class="gemoy-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#ECFBF5] text-[#1D5542]">Cara 1</span>
+            <h3 class="font-display text-base font-bold mt-1.5">🌐 Link CSV Google Sheets</h3>
+            <p class="text-xs font-bold text-inkMuted mt-0.5">File → Share → Publish to web → pilih format CSV, lalu tempel link-nya di sini.</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <input type="url" id="publishedCsvUrlInput" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv" class="w-full px-3 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-bold outline-none" />
+            <button type="button" id="fetchPublishedCsvBtn" class="bouncy-btn py-2 rounded-xl bg-[#B5EAD7] text-[#184B39] text-xs font-black">🔄 Tarik Data dari Link CSV</button>
+          </div>
+        </div>
+
+        <!-- Cara 2: Upload File CSV/TSV & Download Template -->
+        <div class="gemoy-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#FFF5EE] text-[#7A4522]">Cara 2</span>
+            <h3 class="font-display text-base font-bold mt-1.5">📁 Upload CSV / Excel</h3>
+            <p class="text-xs font-bold text-inkMuted mt-0.5">Kolom: <code class="bg-[#FFFDF7] px-1 rounded">Dilema_KataKunci, Tipe, Alasan, Skala_1_5, Kategori</code></p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button type="button" id="downloadTemplateBtn" class="bouncy-btn py-2 rounded-xl bg-[#FFDAC1] text-[#7A4522] text-xs font-black">📥 Download Template Spreadsheet (.csv)</button>
+            <label class="bouncy-btn py-2 rounded-xl bg-[#C7CEEA] text-[#2F3766] text-xs font-black text-center cursor-pointer">
+              📤 Upload File .csv / .tsv
+              <input type="file" id="uploadSheetFileInput" accept=".csv,.tsv,text/csv,text/tab-separated-values" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Cara 3: Google Apps Script Webhook (GET & POST) -->
+        <div class="gemoy-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-[#F3F5FD] text-[#353D6E]">Cara 3</span>
+            <h3 class="font-display text-base font-bold mt-1.5">🔗 Apps Script Webhook</h3>
+            <p class="text-xs font-bold text-inkMuted mt-0.5">Tarik Pros/Cons (GET) & kirim riwayat keputusan otomatis (POST).</p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <input type="url" id="sheetsWebhookInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-bold outline-none" />
+            <div class="flex gap-2">
+              <button type="button" id="fetchWebhookBtn" class="bouncy-btn flex-1 py-2 rounded-xl bg-[#C7CEEA] text-[#2F3766] text-xs font-black">⬇️ Tarik (GET)</button>
+              <button type="button" id="sendAllSheetsBtn" class="bouncy-btn flex-1 py-2 rounded-xl bg-[#FFDAC1] text-[#7A4522] text-xs font-black">🚀 Kirim (POST)</button>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-inkMuted cursor-pointer">
+              <input type="checkbox" id="autoSendSheetsToggle" class="rounded" />
+              Kirim otomatis saat keputusan disimpan
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panduan & Kode Apps Script Siap Salin -->
+      <details class="gemoy-card p-4">
+        <summary class="text-xs sm:text-sm font-black text-[#6370B8] cursor-pointer select-none">
+          📖 Panduan & Kode Google Apps Script (Support GET Pros/Cons & POST Riwayat — 1 Klik Salin)
+        </summary>
+        <div class="mt-3 flex flex-col gap-2">
+          <pre id="appsScriptCode" class="p-3 rounded-2xl bg-[#4A4458] text-[#FFFDF7] text-[11px] overflow-x-auto leading-relaxed">function doGet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("ProsCons") || SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var values = sheet.getDataRange().getValues();
+  var headers = values[0];
+  var rows = values.slice(1).map(function(r) {
+    var obj = {};
+    headers.forEach(function(h, i) { obj[h] = r[i]; });
+    return obj;
+  });
+  return ContentService.createTextOutput(JSON.stringify({ rows: rows })).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Riwayat") || ss.insertSheet("Riwayat");
+  var headers = ["Tanggal","Dilema","Opsi_Dipilih","Rekomendasi_Tiko","Persen_Pros","Persen_Cons","Segitiga_Prioritas","Emosi","Urgensi","Confidence_Pct","Poin","Refleksi"];
+  if (sheet.getLastRow() === 0) sheet.appendRow(headers);
+  var data = JSON.parse(e.postData.contents);
+  (Array.isArray(data.rows) ? data.rows : [data]).forEach(function(r) {
+    sheet.appendRow(headers.map(function(h) { return r[h] !== undefined ? r[h] : ""; }));
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: "ok" })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          <button type="button" id="copyAppsScriptBtn" class="bouncy-btn self-start px-4 py-2 rounded-xl bg-[#B5EAD7] text-[#184B39] text-xs font-black">📋 Salin Kode Apps Script</button>
+        </div>
+      </details>
+
+      <!-- Tabel Pratinjau Data Pros/Cons Masuk dari Spreadsheet -->
+      <div class="gemoy-card p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-display text-base font-bold text-ink">📥 Data Pros & Cons Masuk dari Spreadsheet</h3>
+          <span id="incomingRowsBadge" class="text-xs font-black px-3 py-1 rounded-full bg-[#F3F5FD] text-[#353D6E]">0 Baris</span>
+        </div>
+        <div class="w-full overflow-x-auto rounded-2xl border-2 border-[#EFE6F5]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#ECFBF5] text-[#1D5542] font-black whitespace-nowrap">
+              <tr>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Dilema_KataKunci</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Tipe</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Alasan</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Skala_1_5</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Kategori</th>
+              </tr>
+            </thead>
+            <tbody id="incomingSheetBody" class="divide-y divide-[#EFE6F5] font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Ekspor Riwayat Keputusan + Segitiga Prioritas -->
+      <div class="gemoy-card p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="font-display text-base font-bold text-ink">📤 Ekspor Riwayat Keputusan & Segitiga Prioritas</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="downloadHistoryCsvBtn" class="bouncy-btn px-3.5 py-2 rounded-xl bg-[#B5EAD7] text-[#184B39] text-xs font-black">📥 Download Excel/CSV</button>
+            <button type="button" id="copyHistoryTsvBtn" class="bouncy-btn px-3.5 py-2 rounded-xl bg-[#C7CEEA] text-[#2F3766] text-xs font-black">📋 Salin Tabel (TSV)</button>
+          </div>
+        </div>
+        <div class="w-full overflow-x-auto rounded-2xl border-2 border-[#EFE6F5]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#F3F5FD] text-[#353D6E] font-black whitespace-nowrap">
+              <tr>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Tanggal</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Dilema</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Opsi_Dipilih</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Persen_Pros</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Persen_Cons</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Segitiga_Prioritas</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Emosi</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Confidence_Pct</th>
+                <th class="p-2.5 border-b border-[#EFE6F5]">Poin</th>
+              </tr>
+            </thead>
+            <tbody id="exportHistoryBody" class="divide-y divide-[#EFE6F5] font-bold"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TAB 5: 🎯 GOALS & PROFIL (+ PENGINGAT & CLOUD)
+    ====================================================== -->
+    <section id="tab-goals-profile" class="tab-panel flex-col gap-4">
+      <!-- My Goals -->
+      <div class="gemoy-card gemoy-card-warm p-4 sm:p-5 flex flex-col gap-3">
+        <h2 class="font-display text-lg font-bold text-ink">🎯 My Goals (Target Jangka Panjang)</h2>
+        <form id="goalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+          <div class="sm:col-span-6">
+            <input type="text" id="goalTitleInput" required placeholder="Misal: Nilai rapor Matematika > 88 / Nabung beli laptop" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-sm font-bold outline-none" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="goalCategoryInput" class="w-full px-3 py-2.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-sm font-bold outline-none">
+              <option value="Akademik">📚 Akademik</option>
+              <option value="Keuangan">💰 Keuangan</option>
+              <option value="Kesehatan">🌿 Kesehatan</option>
+              <option value="Sosial">🤝 Sosial</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <button type="submit" class="bouncy-btn w-full py-2.5 rounded-2xl bg-[#B5EAD7] text-[#184B39] font-black text-sm">+ Simpan Goal</button>
+          </div>
+        </form>
+        <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-1"></div>
+      </div>
+
+      <!-- Pengingat & Profil -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Pengingat -->
+        <div class="gemoy-card p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="font-display text-lg font-bold text-ink">🔔 Pengingat & Notifikasi</h2>
+            <button type="button" id="enableNotifBtn" class="bouncy-btn px-3 py-1.5 rounded-xl bg-[#B5EAD7] text-[#184B39] text-xs font-black">🔔 Aktifkan Notifikasi</button>
+          </div>
+          <form id="reminderForm" class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="remTitleInput" required placeholder="Judul pengingat..." class="flex-1 px-3 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-bold outline-none" />
+            <input type="datetime-local" id="remDateInput" required class="px-3 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-bold outline-none" />
+            <button type="submit" class="bouncy-btn px-4 py-2 rounded-xl bg-[#C7CEEA] text-[#2F3766] text-xs font-black">+</button>
+          </form>
+          <div id="remindersList" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Profil & Sinkronisasi -->
+        <div class="gemoy-card p-5 flex flex-col gap-3">
+          <h2 class="font-display text-lg font-bold text-ink">👤 Profil & Sinkronisasi Cloud</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input type="text" id="profileNameInput" placeholder="Nama Panggilan" class="px-3.5 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-sm font-bold outline-none" />
+            <select id="profileGradeInput" class="px-3 py-2 rounded-xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-sm font-bold outline-none">
+              <option value="SMP">SMP</option>
+              <option value="SMA / SMK">SMA / SMK</option>
+              <option value="Kuliah">Kuliah</option>
+              <option value="Umum">Umum</option>
+            </select>
+          </div>
+          <button type="button" id="saveProfileBtn" class="bouncy-btn py-2 rounded-xl bg-[#B5EAD7] text-[#184B39] font-black text-xs">💾 Simpan Profil</button>
+          <div class="p-3 rounded-2xl bg-[#F3F5FD] border border-[#C7CEEA] text-xs font-bold text-inkMuted">
+            <span id="cloudStatusText">💾 Mode Lokal Aktif (otomatis sinkron ke Firebase Cloud jika tersedia).</span>
+          </div>
+          <button type="button" id="resetAllBtn" class="bouncy-btn py-2 rounded-xl bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41] text-xs font-black">⚠️ Reset Semua Data Aplikasi</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DECISION REFLECTION (+15 POIN) -->
+  <div id="reflectionModal" class="hidden fixed inset-0 z-50 bg-[#4A4458]/40 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border-2 border-[#EFE6F5] rounded-3xl overflow-hidden shadow-2xl pop-in">
+      <div class="px-5 py-3.5 bg-[#F3F5FD] border-b-2 border-[#EFE6F5] flex items-center justify-between">
+        <h3 class="font-display text-base font-bold text-[#353D6E]">🌱 Decision Reflection (+15 Poin)</h3>
+        <button type="button" id="closeReflModalBtn" class="w-7 h-7 rounded-full bg-white text-[#D9657E] font-black">✕</button>
+      </div>
+      <div class="p-5 flex flex-col gap-3">
+        <p id="reflDilemmaLabel" class="text-sm font-extrabold text-ink"></p>
+        <div id="reflOutcomeBtns" class="flex flex-wrap gap-2">
+          <button type="button" class="refl-out-btn bouncy-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#B5EAD7] text-[#184B39]" data-val="Puas Banget">😄 Puas Banget</button>
+          <button type="button" class="refl-out-btn bouncy-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#FFFDF7] border border-[#EFE6F5] text-inkMuted" data-val="Cukup Oke">🙂 Cukup Oke</button>
+          <button type="button" class="refl-out-btn bouncy-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#FFFDF7] border border-[#EFE6F5] text-inkMuted" data-val="Jadi Pelajaran">💡 Jadi Pelajaran</button>
+        </div>
+        <textarea id="reflNoteInput" rows="3" placeholder="Pelajaran singkat buat dirimu di masa depan..." class="w-full p-3 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs sm:text-sm font-bold outline-none"></textarea>
+        <button type="button" id="saveReflBtn" class="bouncy-btn py-2.5 rounded-2xl bg-[#B5EAD7] text-[#184B39] font-black text-sm">✨ Simpan Refleksi (+15 Poin)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KUSTOM (TANPA alert/confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#4A4458]/40 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border-2 border-[#EFE6F5] rounded-3xl p-6 text-center shadow-2xl pop-in flex flex-col gap-3">
+      <div class="text-3xl">🫧</div>
+      <h3 id="confirmTitle" class="font-display text-lg font-bold text-ink">Yakin?</h3>
+      <p id="confirmMessage" class="text-xs sm:text-sm font-bold text-inkMuted"></p>
+      <div class="flex justify-center gap-2.5 mt-1">
+        <button type="button" id="confirmCancelBtn" class="bouncy-btn px-4 py-2 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] text-xs font-extrabold text-inkMuted">Batal</button>
+        <button type="button" id="confirmOkBtn" class="bouncy-btn px-4 py-2 rounded-2xl bg-[#FFB5C2] text-[#7A263A] text-xs font-black">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       JAVASCRIPT LENGKAP
+  ====================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = "timbangin_auto_v4_state";
+    const apiKey = ""; // Otomatis diisi oleh Canvas saat runtime
+
+    const LEVELS = [
+      { level: 1, title: "Pemula Bijak", minPoints: 0 },
+      { level: 2, title: "Penimbang Santuy", minPoints: 100 },
+      { level: 3, title: "Anti-Galau Pro", minPoints: 220 },
+      { level: 4, title: "Ahli Strategi", minPoints: 360 },
+      { level: 5, title: "Master Keputusan", minPoints: 520 }
+    ];
+
+    // Dataset Demo Spreadsheet (untuk tombol 1-klik "Hubungkan Demo Spreadsheet")
+    const DEMO_SPREADSHEET_ROWS = [
+      { Dilema_KataKunci: "nongkrong,ulangan,belajar", Tipe: "PRO", Alasan: "Melepas penat & menjaga kedekatan sama circle teman", Skala_1_5: 3, Kategori: "Sosial" },
+      { Dilema_KataKunci: "nongkrong,ulangan,belajar", Tipe: "PRO", Alasan: "Momen kumpul seru jarang terulang di waktu yang sama", Skala_1_5: 2, Kategori: "Emosi" },
+      { Dilema_KataKunci: "nongkrong,ulangan,belajar", Tipe: "CON", Alasan: "Persiapan ulangan jadi kurang maksimal & nilai terancam turun", Skala_1_5: 5, Kategori: "Akademik" },
+      { Dilema_KataKunci: "nongkrong,ulangan,belajar", Tipe: "CON", Alasan: "Pulang malam bikin kurang tidur dan besok tidak fokus", Skala_1_5: 4, Kategori: "Kesehatan" },
+      { Dilema_KataKunci: "beli,sepatu,nabung,belanja", Tipe: "PRO", Alasan: "Menambah rasa percaya diri & menunjang aktivitas sekolah", Skala_1_5: 3, Kategori: "Pribadi" },
+      { Dilema_KataKunci: "beli,sepatu,nabung,belanja", Tipe: "CON", Alasan: "Saldo tabungan langsung menipis & target jangka panjang tertunda", Skala_1_5: 5, Kategori: "Keuangan" },
+      { Dilema_KataKunci: "beli,sepatu,nabung,belanja", Tipe: "CON", Alasan: "Berpotensi cuma dorongan impulsif / lapar mata sesaat", Skala_1_5: 4, Kategori: "Bias" },
+      { Dilema_KataKunci: "mabar,game,begadang", Tipe: "PRO", Alasan: "Seru push rank bareng teman untuk hiburan cepat", Skala_1_5: 2, Kategori: "Hiburan" },
+      { Dilema_KataKunci: "mabar,game,begadang", Tipe: "CON", Alasan: "Jam tidur rusak, besok pagi ngantuk berat di kelas", Skala_1_5: 5, Kategori: "Kesehatan" },
+      { Dilema_KataKunci: "SEMUA", Tipe: "PRO", Alasan: "Melatih keberanian mengambil langkah daripada terus overthinking", Skala_1_5: 2, Kategori: "Umum" },
+      { Dilema_KataKunci: "SEMUA", Tipe: "CON", Alasan: "Perlu cek apakah keputusan ini selaras dengan target bulananmu", Skala_1_5: 3, Kategori: "Prioritas" }
+    ];
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+    // State Tersimpan
+    let appState = {
+      points: 0,
+      profile: { name: "Sobat Timbangin", grade: "SMA / SMK" },
+      sheetsConfig: {
+        connected: false,
+        sourceName: "",
+        publishedCsvUrl: "",
+        webhookUrl: "",
+        autoSend: false,
+        rows: [] // { Dilema_KataKunci, Tipe, Alasan, Skala_1_5, Kategori }
+      },
+      // 4 Agenda Kalender Default agar efek otomatisnya langsung terlihat!
+      calendarEvents: [
+        { id: "ev_1", title: "Ulangan Harian Matematika Besok", date: tomorrowIso, impact: "CON", scale: 4 },
+        { id: "ev_2", title: "Deadline Tugas Kelompok", date: tomorrowIso, impact: "CON", scale: 5 },
+        { id: "ev_3", title: "Hari Libur / Waktu Luang Sore", date: todayIso, impact: "PRO", scale: 3 },
+        { id: "ev_4", title: "Target Nabung Mingguan Tercapai", date: todayIso, impact: "PRO", scale: 4 }
+      ],
+      goals: [
+        { id: "g_1", title: "Nilai rapor Matematika > 88", category: "Akademik", progress: 50 }
+      ],
+      history: [],
+      reminders: []
+    };
+
+    // State Sesi Timbang
+    let session = {
+      optLeftName: "YA",
+      optRightName: "TIDAK",
+      winWinSuggestion: "",
+      tikoReasons: [], // { side: 'PRO'|'CON', text, scale, category, source: 'tiko' }
+      triangle: { names: ["Urgensi", "Dampak", "Kesiapan"], pcts: [34, 33, 33] },
+      emotion: "Tenang",
+      urgency: "Santai",
+      confidence: 70,
+      stage2Analysis: null,
+      multiOptions: [
+        { id: "m1", name: "Opsi A", scores: { s1: 4, s2: 3, s3: 4, risk: 2 } },
+        { id: "m2", name: "Opsi B", scores: { s1: 3, s2: 4, s3: 3, risk: 2 } }
+      ]
+    };
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let selectedCalDate = null;
+    let confirmCallback = null;
+    let activeReflId = null;
+    let selectedReflOutcome = "Puas Banget";
+    let fbDb = null, fbAuth = null, fbUser = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "timbangin-auto-app";
+
+    /* -------------------------------------------------------
+       HELPER UI & PERSISTENCE
+    -------------------------------------------------------- */
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "bg-[#4A4458] text-white text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-lg pop-in pointer-events-auto";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    function openConfirm(title, msg, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = msg;
+      confirmCallback = onOk;
+      const m = document.getElementById("confirmModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            profile: { ...appState.profile, ...(parsed.profile || {}) },
+            sheetsConfig: { ...appState.sheetsConfig, ...(parsed.sheetsConfig || {}) }
+          };
+        }
+      } catch {}
+    }
+
+    async function saveAllState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+      if (fbDb && fbUser) {
+        try {
+          const ref = doc(fbDb, "artifacts", appId, "users", fbUser.uid, "timbangin_auto", "main");
+          await setDoc(ref, { payload: JSON.stringify(appState), updatedAt: new Date().toISOString() }, { merge: true });
+        } catch {}
+      }
+    }
+
+    async function initFirebaseCloud() {
+      if (typeof __firebase_config === "undefined") return;
+      try {
+        const app = initializeApp(JSON.parse(__firebase_config));
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+        onAuthStateChanged(fbAuth, async (user) => {
+          fbUser = user;
+          if (!user) return;
+          document.getElementById("cloudBadgeMini").textContent = "☁️ Cloud";
+          document.getElementById("cloudStatusText").textContent = `☁️ Cloud Firebase Aktif (UID: ${user.uid})`;
+          try {
+            const ref = doc(fbDb, "artifacts", appId, "users", user.uid, "timbangin_auto", "main");
+            const snap = await getDoc(ref);
+            if (snap.exists() && snap.data().payload) {
+              const cloud = JSON.parse(snap.data().payload);
+              appState = {
+                ...appState,
+                ...cloud,
+                profile: { ...appState.profile, ...(cloud.profile || {}) },
+                sheetsConfig: { ...appState.sheetsConfig, ...(cloud.sheetsConfig || {}) }
+              };
+              refreshAllUI();
+            } else {
+              await saveAllState();
+            }
+          } catch {}
+        });
+      } catch {}
+    }
+
+    /* -------------------------------------------------------
+       MASKOT TIKO DINAMIS
+    -------------------------------------------------------- */
+    function setMascot(state, message, chipText) {
+      const svg = document.getElementById("clockMascot");
+      const eyes = document.getElementById("mascotEyes");
+      const mouth = document.getElementById("mascotMouth");
+      const bubble = document.getElementById("mascotBubble");
+      const chip = document.getElementById("tikoMoodChip");
+
+      svg.className = `clock-mascot state-${state} w-24 h-24 sm:w-28 sm:h-28`;
+      if (message) bubble.textContent = message;
+
+      bubble.className = "rounded-2xl p-2.5 text-xs sm:text-sm font-bold leading-snug shadow-sm border-2 ";
+      if (state === "warning") {
+        bubble.className += "bg-[#FFF0F3] border-[#D9657E] text-[#842D41]";
+        chip.textContent = chipText || "Hati-hati!";
+        chip.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF0F3] text-[#842D41]";
+      } else if (state === "celebrate") {
+        bubble.className += "bg-[#ECFBF5] border-[#389678] text-[#184B39]";
+        chip.textContent = chipText || "Keren! 🎉";
+        chip.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#ECFBF5] text-[#184B39]";
+      } else if (state === "thinking") {
+        bubble.className += "bg-[#FFF5EE] border-[#FFDAC1] text-[#7A4522]";
+        chip.textContent = chipText || "Lagi Mikir...";
+        chip.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#FFF5EE] text-[#7A4522]";
+      } else {
+        bubble.className += "bg-white border-[#C7CEEA] text-ink";
+        chip.textContent = chipText || (state === "excited" ? "Semangat! ✨" : "Siap Bantu!");
+        chip.className = "text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#ECFBF5] text-[#1D5542]";
+      }
+
+      if (state === "happy") {
+        eyes.innerHTML = `<circle cx="48" cy="64" r="3.5" fill="#4A4458"/><circle cx="49.2" cy="62.8" r="1.2" fill="#FFF"/><circle cx="72" cy="64" r="3.5" fill="#4A4458"/><circle cx="73.2" cy="62.8" r="1.2" fill="#FFF"/>`;
+        mouth.setAttribute("d", "M53 74 Q60 80 67 74");
+      } else if (state === "thinking") {
+        eyes.innerHTML = `<circle cx="48" cy="63" r="3.2" fill="#4A4458"/><circle cx="72" cy="63" r="3.2" fill="#4A4458"/><line x1="43" y1="57" x2="52" y2="59" stroke="#4A4458" stroke-width="2" stroke-linecap="round"/><line x1="68" y1="59" x2="77" y2="57" stroke="#4A4458" stroke-width="2" stroke-linecap="round"/>`;
+        mouth.setAttribute("d", "M54 76 Q60 73 66 76");
+      } else if (state === "excited") {
+        eyes.innerHTML = `<path d="M44 64 L48 59 L52 64 L48 69 Z" fill="#4A4458"/><path d="M68 64 L72 59 L76 64 L72 69 Z" fill="#4A4458"/>`;
+        mouth.setAttribute("d", "M52 73 Q60 83 68 73");
+      } else if (state === "celebrate") {
+        eyes.innerHTML = `<path d="M43 65 Q48 59 53 65" fill="none" stroke="#4A4458" stroke-width="2.8" stroke-linecap="round"/><path d="M67 65 Q72 59 77 65" fill="none" stroke="#4A4458" stroke-width="2.8" stroke-linecap="round"/>`;
+        mouth.setAttribute("d", "M51 73 Q60 84 69 73 Z");
+      } else if (state === "warning") {
+        eyes.innerHTML = `<circle cx="48" cy="64" r="4.2" fill="#FFF" stroke="#4A4458" stroke-width="2.2"/><circle cx="48" cy="64" r="1.6" fill="#4A4458"/><circle cx="72" cy="64" r="4.2" fill="#FFF" stroke="#4A4458" stroke-width="2.2"/><circle cx="72" cy="64" r="1.6" fill="#4A4458"/>`;
+        mouth.setAttribute("d", "M54 78 Q60 73 66 78");
+      }
+    }
+
+    /* -------------------------------------------------------
+       MESIN OTOMATIS PROS & CONS (SPREADSHEET + KALENDER + TIKO)
+    -------------------------------------------------------- */
+    function getAutoCombinedReasons() {
+      const dilemmaLower = (document.getElementById("dilemmaInput").value || "").toLowerCase().trim();
+      const pros = [];
+      const cons = [];
+
+      // 1. Dari Spreadsheet (jika terhubung)
+      if (appState.sheetsConfig.connected && appState.sheetsConfig.rows.length > 0) {
+        appState.sheetsConfig.rows.forEach((row, idx) => {
+          const kwRaw = String(row.Dilema_KataKunci || "SEMUA").toLowerCase();
+          const kws = kwRaw.split(/[,;|]/).map((s) => s.trim()).filter(Boolean);
+          const isMatch = !dilemmaLower || kws.includes("semua") || kws.includes("*") || kws.some((k) => dilemmaLower.includes(k));
+          if (!isMatch) return;
+
+          const item = {
+            id: `sh_${idx}`,
+            text: String(row.Alasan || "").trim(),
+            scale: Math.min(5, Math.max(1, parseInt(row.Skala_1_5, 10) || 3)),
+            category: String(row.Kategori || "Spreadsheet"),
+            source: "spreadsheet"
+          };
+          if (!item.text) return;
+          if (String(row.Tipe || "PRO").toUpperCase().startsWith("C")) cons.push(item);
+          else pros.push(item);
+        });
+      }
+
+      // 2. Dari Kalender Otomatis
+      appState.calendarEvents.forEach((ev) => {
+        const item = {
+          id: `cal_${ev.id}`,
+          text: `${ev.title} (${ev.date})`,
+          scale: Math.min(5, Math.max(1, parseInt(ev.scale, 10) || 3)),
+          category: "Jadwal",
+          source: "calendar"
+        };
+        if (ev.impact === "CON") cons.push(item);
+        else pros.push(item);
+      });
+
+      // 3. Dari Tiko AI (tambahan konteks tahap 1 bila ada)
+      session.tikoReasons.forEach((tr, idx) => {
+        const item = {
+          id: `tk_${idx}`,
+          text: tr.text,
+          scale: Math.min(5, Math.max(1, parseInt(tr.scale, 10) || 3)),
+          category: tr.category || "Konteks AI",
+          source: "tiko"
+        };
+        if (tr.side === "CON") cons.push(item);
+        else pros.push(item);
+      });
+
+      return { pros, cons };
+    }
+
+    function computeScaleTotals() {
+      const { pros, cons } = getAutoCombinedReasons();
+      const totalPros = pros.reduce((s, i) => s + i.scale, 0);
+      const totalCons = cons.reduce((s, i) => s + i.scale, 0);
+      const total = totalPros + totalCons;
+      const prosPct = total === 0 ? 50 : Math.round((totalPros / total) * 100);
+      const consPct = total === 0 ? 50 : 100 - prosPct;
+      return { pros, cons, totalPros, totalCons, total, prosPct, consPct };
+    }
+
+    function renderAutoReasonsAndScale() {
+      const calc = computeScaleTotals();
+      const prosEl = document.getElementById("prosList");
+      const consEl = document.getElementById("consList");
+
+      document.getElementById("prosCountBadge").textContent = `${calc.pros.length} alasan`;
+      document.getElementById("consCountBadge").textContent = `${calc.cons.length} alasan`;
+
+      // Update status banner Spreadsheet
+      const isConn = appState.sheetsConfig.connected;
+      document.getElementById("sheetNotConnectedBanner").classList.toggle("hidden", isConn);
+      const statusBtn = document.getElementById("headerSheetStatusBtn");
+      const statusTxt = document.getElementById("headerSheetStatusText");
+      if (isConn) {
+        statusBtn.className = "bouncy-btn w-full px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-between bg-[#ECFBF5] border border-[#B5EAD7] text-[#1D5542]";
+        statusTxt.textContent = `📊 Spreadsheet: Terhubung (${appState.sheetsConfig.rows.length})`;
+      } else {
+        statusBtn.className = "bouncy-btn w-full px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center justify-between bg-[#FFF0F3] border border-[#FFB5C2] text-[#842D41]";
+        statusTxt.textContent = "📊 Spreadsheet: Belum Terhubung";
+      }
+
+      // Ringkasan sumber aktif
+      const sources = [];
+      if (isConn) sources.push("📊 Sheets");
+      if (appState.calendarEvents.length > 0) sources.push("📅 Kalender");
+      if (session.tikoReasons.length > 0) sources.push("🤖 Tiko");
+      document.getElementById("activeSourcesSummary").textContent = sources.join(" + ") || "Belum ada sumber";
+
+      // Render Kartu Read-Only (Tanpa Checkbox & Tanpa Input Manual)
+      renderReadOnlyColumn(prosEl, calc.pros, "pros");
+      renderReadOnlyColumn(consEl, calc.cons, "cons");
+
+      // Update Persentase & Timbangan Fisika
+      document.getElementById("prosPctText").textContent = `${calc.prosPct}%`;
+      document.getElementById("consPctText").textContent = `${calc.consPct}%`;
+      document.getElementById("prosWeightText").textContent = `${session.optLeftName} • Skor ${calc.totalPros}`;
+      document.getElementById("consWeightText").textContent = `${session.optRightName} • Skor ${calc.totalCons}`;
+
+      document.getElementById("prosStatPill").style.transform = calc.total > 0 && calc.totalPros > calc.totalCons ? "scale(1.04)" : "scale(1)";
+      document.getElementById("consStatPill").style.transform = calc.total > 0 && calc.totalCons > calc.totalPros ? "scale(1.04)" : "scale(1)";
+
+      let tilt = 0;
+      if (calc.total > 0) {
+        tilt = Math.max(-18, Math.min(18, ((calc.totalCons - calc.totalPros) / Math.max(calc.total, 5)) * 26));
+      }
+      document.getElementById("scaleBeam").style.transform = `translateX(-50%) rotate(${tilt}deg)`;
+      document.getElementById("panLeft").style.transform = `rotate(${-tilt}deg)`;
+      document.getElementById("panRight").style.transform = `rotate(${-tilt}deg)`;
+
+      // Jatuhkan Bola Beban Pastel
+      renderWeightBalls(document.getElementById("prosBalls"), calc.pros, "pros");
+      renderWeightBalls(document.getElementById("consBalls"), calc.cons, "cons");
+    }
+
+    function renderReadOnlyColumn(container, items, side) {
+      container.innerHTML = "";
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-2xl bg-[#FFFDF7] border-2 border-dashed border-[#EFE6F5] text-center text-xs font-bold text-inkMuted">
+          Belum ada alasan otomatis. Hubungkan 📊 Spreadsheet atau tambah jadwal di 📅 Kalender!
+        </div>`;
+        return;
+      }
+
+      const cardStyle = side === "pros" ? "bg-[#ECFBF5]/70 border-[#B5EAD7]" : "bg-[#FFF0F3]/70 border-[#FFB5C2]";
+      const dotOn = side === "pros" ? "bg-[#389678]" : "bg-[#D9657E]";
+
+      items.forEach((item) => {
+        const srcBadge = item.source === "spreadsheet"
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#B5EAD7] text-[#184B39]">📊 Spreadsheet</span>`
+          : item.source === "calendar"
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#C7CEEA] text-[#2F3766]">📅 Dari Kalender</span>`
+          : `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#FFDAC1] text-[#7A4522]">🤖 Tiko AI</span>`;
+
+        const dots = [1, 2, 3, 4, 5].map((n) =>
+          `<span class="w-2.5 h-2.5 rounded-full ${n <= item.scale ? dotOn : "bg-[#E2D9EC]"}"></span>`
+        ).join("");
+
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-2xl border-2 ${cardStyle} flex flex-col gap-2 pop-in`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs sm:text-sm font-extrabold text-ink leading-snug">${escapeHtml(item.text)}</p>
+            <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white border border-[#EFE6F5] text-inkMuted flex-shrink-0">${escapeHtml(item.category)}</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            ${srcBadge}
+            <div class="flex items-center gap-1.5" title="Bobot Otomatis Skala ${item.scale} dari 5">
+              <div class="flex gap-1">${dots}</div>
+              <span class="text-[11px] font-black text-ink">Skala ${item.scale}/5</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderWeightBalls(container, items, side) {
+      container.innerHTML = "";
+      items.forEach((item) => {
+        const ball = document.createElement("div");
+        ball.className = `weight-ball ${side} w-${item.scale}`;
+        ball.textContent = item.scale === 5 ? "★" : String(item.scale);
+        ball.title = `${item.text} (Skala ${item.scale}/5)`;
+        container.appendChild(ball);
+      });
+    }
+
+    /* -------------------------------------------------------
+       GEMINI AI + FALLBACK LOKAL (TAHAP 1 & TAHAP 2)
+    -------------------------------------------------------- */
+    async function callGeminiJSON(promptText, schema) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseMimeType: "application/json", responseSchema: schema }
+      };
+      let delay = 1000;
+      for (let i = 0; i < 3; i++) {
+        try {
+          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return JSON.parse(txt);
+        } catch (e) {
+          if (i === 2) throw e;
+          await new Promise((r) => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+      throw new Error("Gemini unavailable");
+    }
+
+    async function runStage1Analysis() {
+      const dilemma = document.getElementById("dilemmaInput").value.trim();
+      if (!dilemma) {
+        showToast("Tulis dulu dilemamu di kolom atas ya!");
+        setMascot("thinking", "Ketik dulu dilema yang sedang kamu hadapi hari ini yuk!", "Tulis Dilema");
+        return;
+      }
+
+      const btn = document.getElementById("stage1AnalyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Tiko sedang menganalisis...";
+      setMascot("thinking", `Tiko lagi membaca "${dilemma.slice(0, 42)}..." + data Spreadsheet & Kalendermu!`, "Menganalisis...");
+
+      const calcBefore = computeScaleTotals();
+      const sheetStatus = appState.sheetsConfig.connected
+        ? `Spreadsheet terhubung (${calcBefore.pros.filter(x=>x.source==='spreadsheet').length} Pros, ${calcBefore.cons.filter(x=>x.source==='spreadsheet').length} Cons)`
+        : "Spreadsheet belum terhubung";
+      const calText = appState.calendarEvents.map((e) => `${e.title} (${e.impact}, skala ${e.scale}/5)`).join("; ");
+
+      const prompt = `Kamu Tiko, asisten pengambil keputusan remaja Indonesia.
+Dilema: "${dilemma}" (${session.optLeftName} vs ${session.optRightName})
+Status Spreadsheet: ${sheetStatus}
+Agenda Kalender: ${calText || "Kosong"}
+Berikan JSON:
+1. "summary": 2 kalimat analisis konteks dilema & kaitannya dengan jadwal/data.
+2. "biasAlert": 1 kalimat peringatan potensi bias/FOMO/Red Flag.
+3. "winWin": 1 saran jalan tengah kreatif.
+4. "extraReasons": array berisi 2 alasan konteks tambahan (1 PRO, 1 CON) khusus dilema ini: { "side": "PRO"|"CON", "text": string, "scale": integer 1-5, "category": string }.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          summary: { type: "STRING" },
+          biasAlert: { type: "STRING" },
+          winWin: { type: "STRING" },
+          extraReasons: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                side: { type: "STRING" },
+                text: { type: "STRING" },
+                scale: { type: "INTEGER" },
+                category: { type: "STRING" }
+              },
+              required: ["side", "text", "scale", "category"]
+            }
+          }
+        },
+        required: ["summary", "biasAlert", "winWin", "extraReasons"]
+      };
+
+      let res;
+      let usedAI = true;
+      try {
+        res = await callGeminiJSON(prompt, schema);
+      } catch {
+        usedAI = false;
+        res = {
+          summary: `Tiko menangkap dilemamu: "${dilemma}". ${appState.sheetsConfig.connected ? "Data Spreadsheet & agenda Kalendermu sudah digabungkan otomatis ke timbangan." : "Agenda Kalendermu sudah masuk otomatis; hubungkan Spreadsheet agar analisis makin lengkap!"}`,
+          biasAlert: "Waspada bias FOMO atau keputusan terburu-buru. Perhatikan beban dari agenda Kalendermu!",
+          winWin: `Cari jalan tengah untuk "${dilemma.slice(0, 32)}": selesaikan prioritas terpenting dulu baru ambil waktu santai terbatas.`,
+          extraReasons: [
+            { side: "PRO", text: `Memberi pengalaman/kepuasan langsung dari "${session.optLeftName}"`, scale: 3, category: "Konteks AI" },
+            { side: "CON", text: `Berpotensi mengganggu fokus pada agenda pentingmu minggu ini`, scale: 4, category: "Konteks AI" }
+          ]
+        };
+      }
+
+      session.tikoReasons = (res.extraReasons || []).slice(0, 2);
+      session.winWinSuggestion = res.winWin || "";
+
+      const card = document.getElementById("stage1ResultCard");
+      card.classList.remove("hidden");
+      card.classList.add("flex");
+      document.getElementById("stage1SourceBadge").textContent = usedAI ? "✨ Gemini AI" : "💡 Tiko Kontekstual";
+      document.getElementById("stage1SummaryText").textContent = res.summary;
+      document.getElementById("stage1BiasWarning").textContent = `🚩 Deteksi Bias: ${res.biasAlert}`;
+      document.getElementById("stage1BiasWarning").classList.remove("hidden");
+      document.getElementById("stage1WinWinText").textContent = res.winWin;
+      document.getElementById("stage1WinWinBox").classList.remove("hidden");
+      document.getElementById("stage1WinWinBox").classList.add("flex");
+
+      renderAutoReasonsAndScale();
+      setMascot("excited", "Analisis konteks selesai! Lihat timbangan & Segitiga Prioritasmu, lalu klik Analisis Ulang sebelum memutuskan ya!", "Analisis Siap ✨");
+      btn.disabled = false;
+      btn.textContent = "✨ Analisis Dilema dengan Tiko";
+    }
+
+    async function runStage2Reanalysis() {
+      const dilemma = document.getElementById("dilemmaInput").value.trim() || "Dilema Hari Ini";
+      const calc = computeScaleTotals();
+      const [n1, n2, n3] = session.triangle.names;
+      const [p1, p2, p3] = session.triangle.pcts;
+
+      const btn = document.getElementById("stage2ReanalyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Tiko menganalisis ulang...";
+      setMascot("thinking", "Tiko sedang melakukan Reality Check Anti-Bias & menyusun Action Plan...", "Reality Check...");
+
+      const recAuto = calc.prosPct >= calc.consPct ? session.optLeftName : session.optRightName;
+      const prompt = `Kamu Tiko, asisten pengambil keputusan remaja Indonesia.
+Dilema: "${dilemma}"
+Hasil Timbangan Otomatis: ${session.optLeftName} ${calc.prosPct}% (Skor ${calc.totalPros}) vs ${session.optRightName} ${calc.consPct}% (Skor ${calc.totalCons})
+Segitiga Prioritas: ${n1} ${p1}%, ${n2} ${p2}%, ${n3} ${p3}%
+Emosi: ${session.emotion}, Urgensi: ${session.urgency}, Keyakinan: ${session.confidence}%
+Berikan JSON:
+1. "recommendation": "${session.optLeftName}" atau "${session.optRightName}"
+2. "realityCheck": 1-2 kalimat Reality Check Anti-Bias.
+3. "reasoning": 2 kalimat kesimpulan rasional.
+4. "actionPlan": tepat 3 langkah konkret singkat.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          recommendation: { type: "STRING" },
+          realityCheck: { type: "STRING" },
+          reasoning: { type: "STRING" },
+          actionPlan: { type: "ARRAY", items: { type: "STRING" } }
+        },
+        required: ["recommendation", "realityCheck", "reasoning", "actionPlan"]
+      };
+
+      let res;
+      try {
+        res = await callGeminiJSON(prompt, schema);
+      } catch {
+        res = {
+          recommendation: recAuto,
+          realityCheck: session.emotion !== "Tenang"
+            ? `🛡️ Reality Check: Emosimu sedang "${session.emotion}". Pastikan kamu tidak mengambil keputusan hanya karena dorongan sesaat!`
+            : `✅ Reality Check: Emosimu tenang & data otomatis (Spreadsheet + Kalender) menunjukkan bobot yang objektif.`,
+          reasoning: `Dengan perbandingan ${session.optLeftName} ${calc.prosPct}% vs ${session.optRightName} ${calc.consPct}% serta Segitiga Prioritas (${n1} ${p1}%, ${n2} ${p2}%, ${n3} ${p3}%), pilihan paling rasional adalah "${recAuto}".`,
+          actionPlan: [
+            `Kunci keputusan "${recAuto}" dan catat alasan utamanya.`,
+            `Lakukan langkah pertama dalam 30 menit ke depan sesuai prioritas utamamu.`,
+            `Evaluasi hasilnya nanti di fitur Decision Reflection (+15 Poin).`
+          ]
+        };
+      }
+
+      session.stage2Analysis = res;
+      const card = document.getElementById("stage2ResultCard");
+      card.classList.remove("hidden");
+      card.classList.add("flex");
+      document.getElementById("stage2RecBadge").textContent = `Rekomendasi: ${res.recommendation}`;
+      document.getElementById("stage2RealityBox").textContent = res.realityCheck;
+      document.getElementById("stage2ReasonText").textContent = res.reasoning;
+
+      const ap = document.getElementById("stage2ActionPlanList");
+      ap.innerHTML = "";
+      (res.actionPlan || []).slice(0, 3).forEach((step) => {
+        const lbl = document.createElement("label");
+        lbl.className = "flex items-start gap-2 text-xs sm:text-sm font-bold text-ink cursor-pointer";
+        lbl.innerHTML = `<input type="checkbox" class="custom-cb" /><span>${escapeHtml(step)}</span>`;
+        ap.appendChild(lbl);
+      });
+
+      setMascot("excited", `Analisis ulang selesai! Rekomendasi rasionalnya adalah "${res.recommendation}". Yuk pilih keputusan akhirmu!`, "Siap Putuskan!");
+      btn.disabled = false;
+      btn.textContent = "🔍 Analisis Ulang Hasil Akhir oleh Tiko";
+    }
+
+    /* -------------------------------------------------------
+       SEGITIGA PRIORITAS INTERAKTIF
+    -------------------------------------------------------- */
+    const TRI_V1 = { x: 180, y: 32 }, TRI_V2 = { x: 48, y: 252 }, TRI_V3 = { x: 312, y: 252 };
+
+    function getDominantZone() {
+      const [p1, p2, p3] = session.triangle.pcts;
+      const [n1, n2, n3] = session.triangle.names;
+      if (Math.max(p1, p2, p3) - Math.min(p1, p2, p3) <= 12) return "Seimbang";
+      if (p1 >= p2 && p1 >= p3) return `Fokus ${n1}`;
+      if (p2 >= p1 && p2 >= p3) return `Fokus ${n2}`;
+      return `Fokus ${n3}`;
+    }
+
+    function renderPriorityTriangle() {
+      const [p1, p2, p3] = session.triangle.pcts;
+      const [n1, n2, n3] = session.triangle.names;
+      const px = (p1 / 100) * TRI_V1.x + (p2 / 100) * TRI_V2.x + (p3 / 100) * TRI_V3.x;
+      const py = (p1 / 100) * TRI_V1.y + (p2 / 100) * TRI_V2.y + (p3 / 100) * TRI_V3.y;
+
+      document.getElementById("triHandle").setAttribute("transform", `translate(${px.toFixed(1)}, ${py.toFixed(1)})`);
+      ["triLine1", "triLine2", "triLine3"].forEach((id) => {
+        document.getElementById(id).setAttribute("x1", px.toFixed(1));
+        document.getElementById(id).setAttribute("y1", py.toFixed(1));
+      });
+      document.getElementById("svgLabel1").textContent = `${n1.slice(0, 14)} (${p1}%)`;
+      document.getElementById("svgLabel2").textContent = `${n2.slice(0, 14)} (${p2}%)`;
+      document.getElementById("svgLabel3").textContent = `${n3.slice(0, 14)} (${p3}%)`;
+      document.getElementById("triPct1").textContent = `${p1}%`;
+      document.getElementById("triPct2").textContent = `${p2}%`;
+      document.getElementById("triPct3").textContent = `${p3}%`;
+      document.getElementById("triSlider1").value = p1;
+      document.getElementById("triSlider2").value = p2;
+      document.getElementById("triSlider3").value = p3;
+      document.getElementById("dominantZoneBadge").textContent = getDominantZone();
+      renderMultiOptions();
+    }
+
+    function setTriangleFromSlider(idx, val) {
+      val = Math.max(0, Math.min(100, Math.round(val)));
+      const others = [0, 1, 2].filter((i) => i !== idx);
+      const rem = 100 - val;
+      const sum = session.triangle.pcts[others[0]] + session.triangle.pcts[others[1]];
+      const a = sum === 0 ? Math.floor(rem / 2) : Math.round((session.triangle.pcts[others[0]] / sum) * rem);
+      session.triangle.pcts[idx] = val;
+      session.triangle.pcts[others[0]] = a;
+      session.triangle.pcts[others[1]] = rem - a;
+      renderPriorityTriangle();
+    }
+
+    function updateTriangleFromPointer(clientX, clientY) {
+      const svg = document.getElementById("priorityTriangleSvg");
+      const rect = svg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 360;
+      const y = ((clientY - rect.top) / rect.height) * 285;
+      const detT = (TRI_V2.y - TRI_V3.y) * (TRI_V1.x - TRI_V3.x) + (TRI_V3.x - TRI_V2.x) * (TRI_V1.y - TRI_V3.y);
+      let w1 = Math.max(0, ((TRI_V2.y - TRI_V3.y) * (x - TRI_V3.x) + (TRI_V3.x - TRI_V2.x) * (y - TRI_V3.y)) / detT);
+      let w2 = Math.max(0, ((TRI_V3.y - TRI_V1.y) * (x - TRI_V3.x) + (TRI_V1.x - TRI_V3.x) * (y - TRI_V3.y)) / detT);
+      let w3 = Math.max(0, 1 - w1 - w2);
+      const s = w1 + w2 + w3 || 1;
+      const p1 = Math.round((w1 / s) * 100), p2 = Math.round((w2 / s) * 100);
+      session.triangle.pcts = [p1, p2, Math.max(0, 100 - p1 - p2)];
+      renderPriorityTriangle();
+    }
+
+    /* -------------------------------------------------------
+       KEPUTUSAN AKHIR & GAMIFIKASI
+    -------------------------------------------------------- */
+    function renderFinalButtons() {
+      const wrap = document.getElementById("finalButtonsWrap");
+      wrap.innerHTML = "";
+      const l = session.optLeftName || "YA";
+      const r = session.optRightName || "TIDAK";
+
+      const b1 = document.createElement("button");
+      b1.type = "button";
+      b1.className = "bouncy-btn flex-1 min-w-[165px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#B5EAD7] to-[#8AD8BC] text-[#184B39] font-black text-base shadow-md";
+      b1.textContent = `✅ Pilih ${l}`;
+      b1.addEventListener("click", () => finalizeDecision(l));
+
+      const b2 = document.createElement("button");
+      b2.type = "button";
+      b2.className = "bouncy-btn flex-1 min-w-[165px] py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#FFB5C2] to-[#F291A5] text-[#7A263A] font-black text-base shadow-md";
+      b2.textContent = `❌ Pilih ${r}`;
+      b2.addEventListener("click", () => finalizeDecision(r));
+
+      wrap.appendChild(b1);
+      wrap.appendChild(b2);
+    }
+
+    async function finalizeDecision(chosen) {
+      const dilemma = document.getElementById("dilemmaInput").value.trim() || "Dilema Hari Ini";
+      const calc = computeScaleTotals();
+      const recommended = calc.prosPct >= calc.consPct ? session.optLeftName : session.optRightName;
+      const isRational = chosen.toLowerCase() === recommended.toLowerCase() || calc.prosPct === calc.consPct;
+      const delta = isRational ? 20 : -10;
+      appState.points = Math.max(0, appState.points + delta);
+
+      const [n1, n2, n3] = session.triangle.names;
+      const [p1, p2, p3] = session.triangle.pcts;
+      const triSummary = `${n1} ${p1}% | ${n2} ${p2}% | ${n3} ${p3}%`;
+
+      const record = {
+        id: `dec_${Date.now()}`,
+        date: new Date().toISOString(),
+        dilemma,
+        choice: chosen,
+        recommended,
+        persenPros: calc.prosPct,
+        persenCons: calc.consPct,
+        segitiga: triSummary,
+        emotion: session.emotion,
+        urgency: session.urgency,
+        confidence: session.confidence,
+        isRational,
+        delta,
+        reflection: null
+      };
+
+      appState.history.unshift(record);
+      await saveAllState();
+      refreshAllUI();
+
+      const banner = document.getElementById("finalResultBanner");
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+
+      if (isRational) {
+        launchConfetti();
+        setMascot("celebrate", `Yeay! Keputusan "${chosen}" sesuai hitungan logikamu! Kamu keren banget! 🎉`, "+20 Poin 🎉");
+        banner.className = "w-full max-w-2xl p-4 rounded-3xl border-2 flex flex-col items-center gap-2 pop-in bg-[#ECFBF5] border-[#389678] text-[#184B39]";
+        document.getElementById("finalResultTitle").textContent = `🎉 Keputusan Rasional! Kamu memilih "${chosen}"`;
+        document.getElementById("finalResultMsg").textContent = `Keputusanmu selaras dengan timbangan (${calc.prosPct}% vs ${calc.consPct}%) & tersimpan di Riwayat + Spreadsheet!`;
+        document.getElementById("finalPointsTag").textContent = "+20 Poin XP ⭐";
+      } else {
+        setMascot("warning", "Ting-tong! Kamu melawan hitungan logikamu sendiri nih!", "-10 Poin ⚠️");
+        banner.className = "w-full max-w-2xl p-4 rounded-3xl border-2 flex flex-col items-center gap-2 pop-in bg-[#FFF0F3] border-[#D9657E] text-[#842D41]";
+        document.getElementById("finalResultTitle").textContent = `⚠️ Ting-tong! Melawan Hitungan Timbangan`;
+        document.getElementById("finalResultMsg").textContent = `Kamu memilih "${chosen}" padahal timbangan menyarankan "${recommended}". Jangan lupa evaluasi nanti di Decision Reflection ya!`;
+        document.getElementById("finalPointsTag").textContent = "-10 Poin (Min 0)";
+      }
+
+      if (appState.sheetsConfig.autoSend && appState.sheetsConfig.webhookUrl) {
+        sendHistoryToWebhook([record], true);
+      }
+    }
+
+    /* -------------------------------------------------------
+       MULTI-OPSI (TAB 2)
+    -------------------------------------------------------- */
+    function renderMultiOptions() {
+      const [p1, p2, p3] = session.triangle.pcts;
+      const scored = session.multiOptions.map((o) => {
+        const s = o.scores;
+        const val = Math.max(0, Math.min(100, Math.round((s.s1 * (p1 / 100) + s.s2 * (p2 / 100) + s.s3 * (p3 / 100)) * 20 - (s.risk - 1) * 4 + 16)));
+        return { ...o, total: val };
+      });
+      const sorted = scored.slice().sort((a, b) => b.total - a.total);
+      const topId = sorted[0]?.id;
+
+      const bars = document.getElementById("multiComparisonBars");
+      bars.innerHTML = sorted.map((o, i) => `
+        <div>
+          <div class="flex justify-between text-xs font-extrabold mb-1">
+            <span>${i === 0 ? "🏆 " : ""}${escapeHtml(o.name)}</span>
+            <span class="text-[#6370B8]">Skor ${o.total}/100</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-[#EFE6F5] overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r from-[#B5EAD7] to-[#6370B8]" style="width:${o.total}%"></div>
+          </div>
+        </div>
+      `).join("");
+
+      const grid = document.getElementById("multiOptionsGrid");
+      grid.innerHTML = "";
+      const crits = [
+        { k: "s1", lbl: `🔺 ${session.triangle.names[0]}` },
+        { k: "s2", lbl: `🔺 ${session.triangle.names[1]}` },
+        { k: "s3", lbl: `🔺 ${session.triangle.names[2]}` },
+        { k: "risk", lbl: "⚠️ Risiko" }
+      ];
+      session.multiOptions.forEach((opt) => {
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-3xl border-2 flex flex-col gap-2.5 ${opt.id === topId ? "bg-[#ECFBF5] border-[#389678]" : "bg-[#FFFDF7] border-[#EFE6F5]"}`;
+        const head = document.createElement("div");
+        head.className = "flex items-center gap-2";
+        const inp = document.createElement("input");
+        inp.value = opt.name;
+        inp.className = "flex-1 px-3 py-1.5 rounded-xl bg-white border border-[#EFE6F5] text-sm font-black outline-none";
+        inp.addEventListener("input", () => { opt.name = inp.value || "Opsi"; renderMultiOptions(); });
+        head.appendChild(inp);
+        if (session.multiOptions.length > 2) {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "w-7 h-7 rounded-full bg-white text-[#D9657E] text-xs font-black";
+          del.textContent = "✕";
+          del.addEventListener("click", () => { session.multiOptions = session.multiOptions.filter((x) => x.id !== opt.id); renderMultiOptions(); });
+          head.appendChild(del);
+        }
+        card.appendChild(head);
+
+        crits.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-2 text-xs font-bold";
+          row.innerHTML = `<span>${escapeHtml(c.lbl)}</span>`;
+          const btns = document.createElement("div");
+          btns.className = "flex gap-1";
+          [1, 2, 3, 4, 5].forEach((n) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            const act = opt.scores[c.k] === n;
+            b.className = `w-6 h-6 rounded-full text-[11px] font-black border ${act ? (c.k === "risk" ? "bg-[#D9657E] text-white" : "bg-[#6370B8] text-white") : "bg-white text-inkMuted border-[#EFE6F5]"}`;
+            b.textContent = String(n);
+            b.addEventListener("click", () => { opt.scores[c.k] = n; renderMultiOptions(); });
+            btns.appendChild(b);
+          });
+          row.appendChild(btns);
+          card.appendChild(row);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    /* -------------------------------------------------------
+       SPREADSHEET ENGINE (CSV/TSV PARSER, DEMO, WEBHOOK, EKSPOR)
+    -------------------------------------------------------- */
+    function parseDelimitedText(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const sep = clean.includes("\t") && !clean.split("\n")[0].includes(",") ? "\t" : ",";
+      const rows = [];
+      let row = [], cur = "", inQ = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i], nx = clean[i + 1];
+        if (inQ) {
+          if (ch === '"' && nx === '"') { cur += '"'; i++; }
+          else if (ch === '"') inQ = false;
+          else cur += ch;
+        } else {
+          if (ch === '"') inQ = true;
+          else if (ch === sep) { row.push(cur.trim()); cur = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && nx === "\n") i++;
+            row.push(cur.trim());
+            if (row.some((c) => c !== "")) rows.push(row);
+            row = []; cur = "";
+          } else cur += ch;
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        if (row.some((c) => c !== "")) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.toLowerCase());
+      return rows.slice(1).map((r) => ({
+        Dilema_KataKunci: r[headers.findIndex((h) => h.includes("kunci") || h.includes("dilema"))] ?? r[0] ?? "SEMUA",
+        Tipe: (r[headers.findIndex((h) => h.includes("tipe") || h.includes("type"))] ?? r[1] ?? "PRO").toUpperCase(),
+        Alasan: r[headers.findIndex((h) => h.includes("alasan") || h.includes("reason"))] ?? r[2] ?? "",
+        Skala_1_5: Math.min(5, Math.max(1, parseInt(r[headers.findIndex((h) => h.includes("skala") || h.includes("scale"))] ?? r[3] ?? "3", 10) || 3)),
+        Kategori: r[headers.findIndex((h) => h.includes("kategori") || h.includes("cat"))] ?? r[4] ?? "Umum"
+      })).filter((x) => x.Alasan);
+    }
+
+    function connectSpreadsheetData(rows, sourceName) {
+      appState.sheetsConfig.connected = true;
+      appState.sheetsConfig.sourceName = sourceName;
+      appState.sheetsConfig.rows = rows;
+      saveAllState();
+      refreshAllUI();
+      setMascot("celebrate", `Yeay! ${rows.length} alasan Pros & Cons dari ${sourceName} otomatis masuk ke timbangan! 📊✨`, "Sheets Terhubung!");
+      showToast(`📊 Spreadsheet terhubung! (${rows.length} baris Pros & Cons aktif)`);
+    }
+
+    function renderSpreadsheetTab() {
+      document.getElementById("publishedCsvUrlInput").value = appState.sheetsConfig.publishedCsvUrl || "";
+      document.getElementById("sheetsWebhookInput").value = appState.sheetsConfig.webhookUrl || "";
+      document.getElementById("autoSendSheetsToggle").checked = !!appState.sheetsConfig.autoSend;
+      document.getElementById("disconnectSheetBtn").classList.toggle("hidden", !appState.sheetsConfig.connected);
+
+      const rows = appState.sheetsConfig.rows || [];
+      document.getElementById("incomingRowsBadge").textContent = `${rows.length} Baris`;
+      const inBody = document.getElementById("incomingSheetBody");
+      inBody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="5" class="p-5 text-center text-inkMuted">Belum ada Spreadsheet terhubung. Klik "Hubungkan Demo Spreadsheet" atau upload CSV di atas!</td></tr>`
+        : rows.map((r) => `
+          <tr class="hover:bg-[#FFFDF7]">
+            <td class="p-2.5">${escapeHtml(r.Dilema_KataKunci)}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-black ${String(r.Tipe).startsWith("C") ? "bg-[#FFF0F3] text-[#842D41]" : "bg-[#ECFBF5] text-[#1D5542]"}">${escapeHtml(r.Tipe)}</span></td>
+            <td class="p-2.5">${escapeHtml(r.Alasan)}</td>
+            <td class="p-2.5 font-black">${r.Skala_1_5} / 5</td>
+            <td class="p-2.5">${escapeHtml(r.Kategori)}</td>
+          </tr>
+        `).join("");
+
+      const exBody = document.getElementById("exportHistoryBody");
+      exBody.innerHTML = appState.history.length === 0
+        ? `<tr><td colspan="9" class="p-5 text-center text-inkMuted">Belum ada riwayat keputusan.</td></tr>`
+        : appState.history.map((h) => `
+          <tr class="hover:bg-[#FFFDF7]">
+            <td class="p-2.5 whitespace-nowrap">${new Date(h.date).toLocaleDateString("id-ID")}</td>
+            <td class="p-2.5">${escapeHtml(h.dilemma)}</td>
+            <td class="p-2.5">${escapeHtml(h.choice)}</td>
+            <td class="p-2.5">${h.persenPros}%</td>
+            <td class="p-2.5">${h.persenCons}%</td>
+            <td class="p-2.5">${escapeHtml(h.segitiga)}</td>
+            <td class="p-2.5">${escapeHtml(h.emotion)}</td>
+            <td class="p-2.5">${h.confidence}%</td>
+            <td class="p-2.5">${h.delta > 0 ? "+" : ""}${h.delta}</td>
+          </tr>
+        `).join("");
+    }
+
+    async function sendHistoryToWebhook(records, isAuto = false) {
+      const url = (appState.sheetsConfig.webhookUrl || "").trim();
+      if (!url) { if (!isAuto) showToast("Tempel URL Webhook Apps Script dulu ya!"); return; }
+      const rows = records.map((h) => ({
+        Tanggal: new Date(h.date).toLocaleString("id-ID"),
+        Dilema: h.dilemma, Opsi_Dipilih: h.choice, Rekomendasi_Tiko: h.recommended,
+        Persen_Pros: `${h.persenPros}%`, Persen_Cons: `${h.persenCons}%`,
+        Segitiga_Prioritas: h.segitiga, Emosi: h.emotion, Urgensi: h.urgency,
+        Confidence_Pct: `${h.confidence}%`, Poin: h.delta,
+        Refleksi: h.reflection ? `${h.reflection.outcome}: ${h.reflection.note}` : "Belum"
+      }));
+      try {
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ rows }) });
+        showToast(isAuto ? "🚀 Keputusan otomatis terkirim ke Google Sheets!" : `🚀 ${rows.length} riwayat terkirim ke Google Sheets!`);
+      } catch {
+        showToast("⚠️ Gagal mengirim ke Webhook Sheets.");
+      }
+    }
+
+    /* -------------------------------------------------------
+       KALENDER, AGENDA OTOMATIS, RIWAYAT, GOALS & PENGINGAT
+    -------------------------------------------------------- */
+    function renderAgendaList() {
+      const wrap = document.getElementById("agendaListWrap");
+      wrap.innerHTML = "";
+      if (appState.calendarEvents.length === 0) {
+        wrap.innerHTML = `<p class="text-xs font-bold text-inkMuted col-span-2 text-center py-3">Belum ada agenda jadwal.</p>`;
+        return;
+      }
+      appState.calendarEvents.forEach((ev) => {
+        const isCon = ev.impact === "CON";
+        const card = document.createElement("div");
+        card.className = `p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${isCon ? "bg-[#FFF0F3] border-[#FFB5C2]" : "bg-[#ECFBF5] border-[#B5EAD7]"}`;
+        card.innerHTML = `
+          <div>
+            <strong class="text-xs sm:text-sm text-ink">${escapeHtml(ev.title)}</strong>
+            <div class="text-[11px] font-extrabold text-inkMuted">📅 ${escapeHtml(ev.date)} • ${isCon ? "➖ Mendukung TIDAK" : "➕ Mendukung YA"} • Skala ${ev.scale}/5</div>
+          </div>
+          <button type="button" class="w-7 h-7 rounded-full bg-white text-[#D9657E] text-xs font-black flex-shrink-0">✕</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          appState.calendarEvents = appState.calendarEvents.filter((x) => x.id !== ev.id);
+          saveAllState();
+          refreshAllUI();
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function renderCalendar() {
+      const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      document.getElementById("calMonthTitle").textContent = `${months[calMonth]} ${calYear}`;
+      const grid = document.getElementById("calDaysGrid");
+      grid.innerHTML = "";
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const totalDays = new Date(calYear, calMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement("div"));
+
+      for (let d = 1; d <= totalDays; d++) {
+        const key = `${calYear}-${String(calMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const decs = appState.history.filter((h) => h.date.slice(0, 10) === key);
+        const evs = appState.calendarEvents.filter((e) => e.date === key);
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = `min-h-[44px] rounded-2xl border-2 flex flex-col items-center justify-center gap-1 text-xs font-extrabold ${
+          selectedCalDate === key ? "bg-[#F3F5FD] border-[#6370B8]" : "bg-[#FFFDF7] border-[#EFE6F5]"
+        }`;
+        cell.innerHTML = `<span>${d}</span>`;
+        if (decs.length > 0 || evs.length > 0) {
+          const dots = document.createElement("div");
+          dots.className = "flex gap-1";
+          if (decs.some((x) => x.isRational)) dots.innerHTML += `<span class="w-2 h-2 rounded-full bg-[#389678]"></span>`;
+          if (decs.some((x) => !x.isRational)) dots.innerHTML += `<span class="w-2 h-2 rounded-full bg-[#D9657E]"></span>`;
+          if (evs.length > 0) dots.innerHTML += `<span class="w-2 h-2 rounded-full bg-[#6370B8]"></span>`;
+          cell.appendChild(dots);
+        }
+        cell.addEventListener("click", () => {
+          selectedCalDate = selectedCalDate === key ? null : key;
+          renderCalendar();
+          renderHistoryList();
+        });
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderHistoryList() {
+      const total = appState.history.length;
+      const rational = appState.history.filter((h) => h.isRational).length;
+      const ratPct = total === 0 ? 0 : Math.round((rational / total) * 100);
+      document.getElementById("histRationalText").textContent = `🧠 Sesuai Logika: ${ratPct}% (${rational})`;
+      document.getElementById("histImpulsiveText").textContent = `⚡ Melawan Logika: ${total === 0 ? 0 : 100 - ratPct}% (${total - rational})`;
+      document.getElementById("histRationalBar").style.width = total === 0 ? "50%" : `${ratPct}%`;
+      document.getElementById("histImpulsiveBar").style.width = total === 0 ? "50%" : `${100 - ratPct}%`;
+
+      const filtered = selectedCalDate ? appState.history.filter((h) => h.date.slice(0, 10) === selectedCalDate) : appState.history;
+      const list = document.getElementById("historyList");
+      list.innerHTML = "";
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs font-bold text-inkMuted py-5">Belum ada riwayat keputusan 🌱</p>`;
+        return;
+      }
+      filtered.forEach((h) => {
+        const div = document.createElement("div");
+        div.className = "p-4 rounded-3xl bg-[#FFFDF7] border-2 border-[#EFE6F5] flex flex-col gap-2";
+        div.innerHTML = `
+          <div class="flex items-start justify-between flex-wrap gap-2">
+            <div>
+              <strong class="text-sm text-ink">${escapeHtml(h.dilemma)}</strong>
+              <div class="text-[11px] font-bold text-inkMuted">${new Date(h.date).toLocaleString("id-ID")} • 🔺 ${escapeHtml(h.segitiga)}</div>
+            </div>
+            <span class="text-[11px] font-black px-2.5 py-1 rounded-full ${h.isRational ? "bg-[#ECFBF5] text-[#1D5542]" : "bg-[#FFF0F3] text-[#842D41]"}">
+              Pilih: ${escapeHtml(h.choice)} (${h.delta > 0 ? "+" : ""}${h.delta} Poin)
+            </span>
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-xs font-bold text-inkMuted">⚖️ Pros ${h.persenPros}% vs Cons ${h.persenCons}% • Yakin ${h.confidence}%</span>
+            ${
+              h.reflection
+                ? `<span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FFF5EE] text-[#7A4522]">🌱 ${escapeHtml(h.reflection.outcome)}: "${escapeHtml(h.reflection.note || "-")}"</span>`
+                : `<button type="button" class="open-refl-btn bouncy-btn px-3 py-1 rounded-full bg-[#FFDAC1] text-[#7A4522] text-xs font-black">🌱 Refleksi (+15 Poin)</button>`
+            }
+          </div>
+        `;
+        const btn = div.querySelector(".open-refl-btn");
+        if (btn) {
+          btn.addEventListener("click", () => {
+            activeReflId = h.id;
+            document.getElementById("reflDilemmaLabel").textContent = `Keputusan "${h.choice}" untuk "${h.dilemma}"`;
+            document.getElementById("reflNoteInput").value = "";
+            const m = document.getElementById("reflectionModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+          });
+        }
+        list.appendChild(div);
+      });
+    }
+
+    function renderGoalsAndReminders() {
+      const gGrid = document.getElementById("goalsGrid");
+      gGrid.innerHTML = "";
+      appState.goals.forEach((g) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-2xl bg-[#FFFDF7] border-2 border-[#EFE6F5] flex flex-col gap-2";
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-[#F3F5FD] text-[#353D6E]">${escapeHtml(g.category)}</span>
+              <h4 class="font-display text-sm font-bold mt-1">${escapeHtml(g.title)}</h4>
+            </div>
+            <button type="button" class="w-6 h-6 rounded-full bg-[#FFF0F3] text-[#D9657E] text-xs font-black">✕</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="range" min="0" max="100" value="${g.progress}" class="pastel-slider flex-1" />
+            <span class="text-xs font-black text-[#6370B8] w-9 text-right">${g.progress}%</span>
+          </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          appState.goals = appState.goals.filter((x) => x.id !== g.id);
+          saveAllState(); renderGoalsAndReminders();
+        });
+        card.querySelector("input").addEventListener("input", (e) => {
+          g.progress = Number(e.target.value);
+          card.querySelector("span.w-9").textContent = `${g.progress}%`;
+          saveAllState();
+        });
+        gGrid.appendChild(card);
+      });
+
+      const activeRem = appState.reminders.filter((r) => !r.done).length;
+      const badge = document.getElementById("notifCountBadge");
+      badge.textContent = activeRem;
+      badge.classList.toggle("hidden", activeRem === 0);
+
+      const rList = document.getElementById("remindersList");
+      rList.innerHTML = appState.reminders.length === 0 ? `<p class="text-xs font-bold text-inkMuted">Belum ada pengingat.</p>` : "";
+      appState.reminders.forEach((r) => {
+        const d = document.createElement("div");
+        d.className = "p-2.5 rounded-xl bg-[#FFFDF7] border border-[#EFE6F5] flex items-center justify-between gap-2 text-xs";
+        d.innerHTML = `<div><strong class="${r.done ? "line-through opacity-50" : ""}">${escapeHtml(r.title)}</strong><div class="text-[11px] text-inkMuted">${escapeHtml(r.dueAt.replace("T", " "))}</div></div><button type="button" class="px-2.5 py-1 rounded-lg bg-[#F3F5FD] text-[#353D6E] font-black">${r.done ? "Hapus" : "✓"}</button>`;
+        d.querySelector("button").addEventListener("click", () => {
+          if (r.done) appState.reminders = appState.reminders.filter((x) => x.id !== r.id);
+          else r.done = true;
+          saveAllState(); renderGoalsAndReminders();
+        });
+        rList.appendChild(d);
+      });
+
+      document.getElementById("profileNameInput").value = appState.profile.name;
+      document.getElementById("profileGradeInput").value = appState.profile.grade;
+    }
+
+    function updateHeaderStats() {
+      let cur = LEVELS[0];
+      for (const lv of LEVELS) if (appState.points >= lv.minPoints) cur = lv;
+      const nextLv = LEVELS[LEVELS.findIndex((l) => l.level === cur.level) + 1];
+      const pct = nextLv ? Math.min(100, Math.round(((appState.points - cur.minPoints) / (nextLv.minPoints - cur.minPoints)) * 100)) : 100;
+
+      document.getElementById("levelBadge").textContent = `⭐ Lv. ${cur.level}`;
+      document.getElementById("levelTitle").textContent = cur.title;
+      document.getElementById("pointsBadge").textContent = `${appState.points} Poin`;
+      document.getElementById("levelProgressFill").style.width = `${pct}%`;
+      document.getElementById("progressText").textContent = nextLv ? `${appState.points} / ${nextLv.minPoints} XP` : "Maksimal 👑";
+
+      const total = appState.history.length;
+      const rational = appState.history.filter((h) => h.isRational).length;
+      document.getElementById("consistencyText").textContent = `🎯 Rasional: ${total === 0 ? 0 : Math.round((rational / total) * 100)}%`;
+    }
+
+    function updateOptionLabelsUI() {
+      const l = session.optLeftName || "YA";
+      const r = session.optRightName || "TIDAK";
+      document.getElementById("panLeftLabel").textContent = l;
+      document.getElementById("panRightLabel").textContent = r;
+      document.getElementById("prosColTitle").textContent = `➕ PROS Otomatis (Mendukung ${l})`;
+      document.getElementById("consColTitle").textContent = `➖ CONS Otomatis (Mendukung ${r})`;
+      renderFinalButtons();
+      renderAutoReasonsAndScale();
+    }
+
+    function refreshAllUI() {
+      updateHeaderStats();
+      renderAutoReasonsAndScale();
+      renderSpreadsheetTab();
+      renderAgendaList();
+      renderCalendar();
+      renderHistoryList();
+      renderGoalsAndReminders();
+    }
+
+    /* -------------------------------------------------------
+       KONFETI PASTEL
+    -------------------------------------------------------- */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#FFB5C2", "#B5EAD7", "#C7CEEA", "#FFDAC1", "#FFE699"];
+      confettiParticles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * confettiCanvas.width, y: -20 - Math.random() * 140,
+        w: 8 + Math.random() * 6, h: 6 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4.5, vy: 2.5 + Math.random() * 4.2,
+        rot: Math.random() * 6, vRot: (Math.random() - 0.5) * 0.22,
+        color: colors[Math.floor(Math.random() * colors.length)], alpha: 1
+      }));
+      requestAnimationFrame(tickConfetti);
+    }
+
+    function tickConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = false;
+      confettiParticles.forEach((p) => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vRot;
+        if (p.y > confettiCanvas.height * 0.72) p.alpha -= 0.025;
+        if (p.alpha > 0) {
+          alive = true;
+          cCtx.save(); cCtx.globalAlpha = Math.max(0, p.alpha);
+          cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
+          cCtx.fillStyle = p.color; cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        }
+      });
+      if (alive) requestAnimationFrame(tickConfetti);
+    }
+
+    /* -------------------------------------------------------
+       EVENT LISTENERS
+    -------------------------------------------------------- */
+    function switchTab(tabId) {
+      document.querySelectorAll(".nav-tab").forEach((t) => {
+        const act = t.dataset.tab === tabId;
+        t.classList.toggle("active", act);
+        t.classList.toggle("bg-gradient-to-r", act);
+        t.classList.toggle("from-[#C7CEEA]", act);
+        t.classList.toggle("to-[#DCE1F8]", act);
+        t.classList.toggle("text-[#2F3766]", act);
+        t.classList.toggle("shadow-sm", act);
+        t.classList.toggle("text-inkMuted", !act);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === tabId));
+    }
+
+    document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("headerSheetStatusBtn").addEventListener("click", () => switchTab("tab-sheets"));
+    document.getElementById("goToSheetsTabBtn").addEventListener("click", () => switchTab("tab-sheets"));
+
+    // Tombol Cepat Demo Spreadsheet
+    const runDemoConnect = () => connectSpreadsheetData(DEMO_SPREADSHEET_ROWS, "Demo Spreadsheet");
+    document.getElementById("quickDemoConnectBtn").addEventListener("click", runDemoConnect);
+    document.getElementById("connectDemoSheetBtn").addEventListener("click", runDemoConnect);
+    document.getElementById("disconnectSheetBtn").addEventListener("click", () => {
+      appState.sheetsConfig.connected = false;
+      appState.sheetsConfig.rows = [];
+      saveAllState();
+      refreshAllUI();
+      showToast("🔌 Koneksi Spreadsheet diputus.");
+    });
+
+    // Input Dilema (otomatis filter ulang baris Spreadsheet yang cocok!)
+    document.getElementById("dilemmaInput").addEventListener("input", () => renderAutoReasonsAndScale());
+    document.querySelectorAll(".example-dilemma-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.getElementById("dilemmaInput").value = b.textContent.trim();
+        renderAutoReasonsAndScale();
+        setMascot("excited", "Dilema terisi! Klik 'Analisis Dilema dengan Tiko' untuk analisis konteks ya!", "Siap Analisis");
+      });
+    });
+
+    document.getElementById("optLeftName").addEventListener("input", (e) => { session.optLeftName = e.target.value.trim() || "YA"; updateOptionLabelsUI(); });
+    document.getElementById("optRightName").addEventListener("input", (e) => { session.optRightName = e.target.value.trim() || "TIDAK"; updateOptionLabelsUI(); });
+    document.getElementById("stage1AnalyzeBtn").addEventListener("click", runStage1Analysis);
+    document.getElementById("stage2ReanalyzeBtn").addEventListener("click", runStage2Reanalysis);
+
+    document.getElementById("applyWinWinBtn").addEventListener("click", () => {
+      if (!session.winWinSuggestion) return;
+      session.optLeftName = session.winWinSuggestion.slice(0, 24);
+      document.getElementById("optLeftName").value = session.optLeftName;
+      updateOptionLabelsUI();
+      showToast("💡 Jalan Tengah dipasang sebagai Opsi Kiri!");
+    });
+
+    document.getElementById("resetSimBtn").addEventListener("click", () => {
+      document.getElementById("dilemmaInput").value = "";
+      session.tikoReasons = [];
+      session.stage2Analysis = null;
+      document.getElementById("stage1ResultCard").classList.add("hidden");
+      document.getElementById("stage2ResultCard").classList.add("hidden");
+      document.getElementById("finalResultBanner").classList.add("hidden");
+      renderAutoReasonsAndScale();
+      setMascot("happy", "Siap untuk dilema baru! Pros & Cons tetap otomatis dari Spreadsheet & Kalender.", "Siap Bantu!");
+    });
+
+    // Segitiga Prioritas Drag & Sliders
+    const triSvg = document.getElementById("priorityTriangleSvg");
+    let isDraggingTri = false;
+    triSvg.addEventListener("pointerdown", (e) => { isDraggingTri = true; triSvg.setPointerCapture(e.pointerId); updateTriangleFromPointer(e.clientX, e.clientY); });
+    triSvg.addEventListener("pointermove", (e) => { if (isDraggingTri) updateTriangleFromPointer(e.clientX, e.clientY); });
+    triSvg.addEventListener("pointerup", () => { isDraggingTri = false; });
+    triSvg.addEventListener("pointercancel", () => { isDraggingTri = false; });
+
+    [0, 1, 2].forEach((idx) => {
+      document.getElementById(`triSlider${idx + 1}`).addEventListener("input", (e) => setTriangleFromSlider(idx, Number(e.target.value)));
+      document.getElementById(`triName${idx + 1}`).addEventListener("input", (e) => { session.triangle.names[idx] = e.target.value.trim() || `Sudut ${idx + 1}`; renderPriorityTriangle(); });
+    });
+
+    // Emosi, Urgensi & Confidence
+    function updateQuickContextBadge() {
+      document.getElementById("quickContextBadge").textContent = `${session.emotion} • Yakin ${session.confidence}%`;
+    }
+    document.querySelectorAll(".emotion-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".emotion-pill").forEach((x) => x.className = "emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]");
+        const calm = b.dataset.val === "Tenang" || b.dataset.val === "Bersemangat";
+        b.className = `emotion-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold border ${calm ? "bg-[#B5EAD7] text-[#184B39] border-[#389678]" : "bg-[#FFB5C2] text-[#7A263A] border-[#D9657E]"}`;
+        session.emotion = b.dataset.val;
+        updateQuickContextBadge();
+      });
+    });
+    document.querySelectorAll(".urgency-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".urgency-pill").forEach((x) => x.className = "urgency-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold bg-white text-inkMuted border border-[#EFE6F5]");
+        b.className = `urgency-pill bouncy-btn px-2.5 py-1 rounded-full text-xs font-extrabold border ${b.dataset.val === "Darurat" ? "bg-[#FFB5C2] text-[#7A263A] border-[#D9657E]" : "bg-[#B5EAD7] text-[#184B39] border-[#389678]"}`;
+        session.urgency = b.dataset.val;
+      });
+    });
+    document.getElementById("confidenceSlider").addEventListener("input", (e) => {
+      session.confidence = Number(e.target.value);
+      document.getElementById("confidenceLabel").textContent = `${session.confidence}% • ${session.confidence < 50 ? "Ragu" : session.confidence < 80 ? "Cukup Yakin" : "Mantap!"}`;
+      updateQuickContextBadge();
+    });
+
+    // Multi-Opsi
+    document.getElementById("addMultiOptionBtn").addEventListener("click", () => {
+      if (session.multiOptions.length >= 4) { showToast("Maksimal 4 alternatif!"); return; }
+      session.multiOptions.push({ id: `m_${Date.now()}`, name: `Opsi ${String.fromCharCode(65 + session.multiOptions.length)}`, scores: { s1: 3, s2: 3, s3: 3, risk: 2 } });
+      renderMultiOptions();
+    });
+
+    // Spreadsheet Tab Listeners
+    document.getElementById("downloadTemplateBtn").addEventListener("click", () => {
+      const csv = "\uFEFF" + [
+        "Dilema_KataKunci,Tipe,Alasan,Skala_1_5,Kategori",
+        "nongkrong,PRO,Melepas penat bersama teman dekat,3,Sosial",
+        "nongkrong,CON,Besok ada ulangan penting di sekolah,5,Akademik",
+        "beli,CON,Saldo tabungan bisa menipis,4,Keuangan",
+        "SEMUA,PRO,Melatih keberanian mengambil keputusan,2,Umum"
+      ].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "Template_ProsCons_Timbangin.csv";
+      a.click();
+      showToast("📥 Template Spreadsheet (.csv) berhasil diunduh!");
+    });
+
+    document.getElementById("uploadSheetFileInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const parsed = parseDelimitedText(ev.target.result || "");
+        if (parsed.length === 0) { showToast("Format CSV/TSV tidak dikenali atau kosong."); return; }
+        connectSpreadsheetData(parsed, file.name);
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("fetchPublishedCsvBtn").addEventListener("click", async () => {
+      const url = document.getElementById("publishedCsvUrlInput").value.trim();
+      if (!url) { showToast("Tempel dulu Link CSV Google Sheets!"); return; }
+      appState.sheetsConfig.publishedCsvUrl = url;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error();
+        const parsed = parseDelimitedText(await res.text());
+        if (parsed.length === 0) throw new Error();
+        connectSpreadsheetData(parsed, "Google Sheets CSV");
+      } catch {
+        showToast("⚠️ Gagal menarik CSV (pastikan sudah Publish to Web format CSV).");
+      }
+    });
+
+    document.getElementById("fetchWebhookBtn").addEventListener("click", async () => {
+      const url = document.getElementById("sheetsWebhookInput").value.trim();
+      if (!url) { showToast("Tempel dulu URL Apps Script!"); return; }
+      appState.sheetsConfig.webhookUrl = url;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const rows = (data.rows || []).filter((r) => r.Alasan);
+        if (rows.length === 0) throw new Error();
+        connectSpreadsheetData(rows, "Google Apps Script");
+      } catch {
+        showToast("⚠️ Gagal menarik dari Webhook GET. Pastikan deployment 'Anyone'.");
+      }
+    });
+
+    document.getElementById("sendAllSheetsBtn").addEventListener("click", () => {
+      appState.sheetsConfig.webhookUrl = document.getElementById("sheetsWebhookInput").value.trim();
+      saveAllState();
+      if (appState.history.length === 0) { showToast("Belum ada riwayat untuk dikirim."); return; }
+      sendHistoryToWebhook(appState.history, false);
+    });
+
+    document.getElementById("autoSendSheetsToggle").addEventListener("change", (e) => {
+      appState.sheetsConfig.autoSend = e.target.checked;
+      saveAllState();
+    });
+
+    document.getElementById("copyAppsScriptBtn").addEventListener("click", () => {
+      showToast(copyTextSafe(document.getElementById("appsScriptCode").textContent) ? "📋 Kode Apps Script disalin!" : "Gagal menyalin.");
+    });
+
+    document.getElementById("downloadHistoryCsvBtn").addEventListener("click", () => {
+      if (appState.history.length === 0) { showToast("Belum ada riwayat!"); return; }
+      const headers = ["Tanggal", "Dilema", "Opsi_Dipilih", "Persen_Pros", "Persen_Cons", "Segitiga_Prioritas", "Emosi", "Confidence_Pct", "Poin"];
+      const esc = (v) => /[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+      const lines = [headers.join(","), ...appState.history.map((h) => [
+        new Date(h.date).toLocaleString("id-ID"), h.dilemma, h.choice, `${h.persenPros}%`, `${h.persenCons}%`, h.segitiga, h.emotion, `${h.confidence}%`, h.delta
+      ].map(esc).join(","))];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `Riwayat_Timbangin_${todayIso}.csv`;
+      a.click();
+      showToast("📥 Riwayat Excel/CSV berhasil diunduh!");
+    });
+
+    document.getElementById("copyHistoryTsvBtn").addEventListener("click", () => {
+      if (appState.history.length === 0) { showToast("Belum ada riwayat!"); return; }
+      const lines = ["Tanggal\tDilema\tOpsi_Dipilih\tPersen_Pros\tPersen_Cons\tSegitiga_Prioritas\tEmosi\tConfidence_Pct\tPoin"];
+      appState.history.forEach((h) => lines.push([new Date(h.date).toLocaleDateString("id-ID"), h.dilemma, h.choice, `${h.persenPros}%`, `${h.persenCons}%`, h.segitiga, h.emotion, `${h.confidence}%`, h.delta].join("\t")));
+      showToast(copyTextSafe(lines.join("\n")) ? "📋 Tabel TSV disalin! Langsung Paste di Excel/Sheets." : "Gagal menyalin.");
+    });
+
+    // Agenda Kalender, Riwayat, Refleksi, Goals, Pengingat, Profil
+    document.getElementById("agendaForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appState.calendarEvents.unshift({
+        id: `ev_${Date.now()}`,
+        title: document.getElementById("agendaTitleInput").value.trim(),
+        date: document.getElementById("agendaDateInput").value,
+        impact: document.getElementById("agendaImpactInput").value,
+        scale: Number(document.getElementById("agendaScaleInput").value) || 3
+      });
+      document.getElementById("agendaTitleInput").value = "";
+      saveAllState();
+      refreshAllUI();
+      showToast("📅 Agenda ditambahkan & otomatis masuk ke Timbangan!");
+    });
+
+    document.getElementById("calPrevBtn").addEventListener("click", () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById("calNextBtn").addEventListener("click", () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+    document.getElementById("showAllDatesBtn").addEventListener("click", () => { selectedCalDate = null; renderCalendar(); renderHistoryList(); });
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      openConfirm("Hapus semua riwayat?", "Seluruh riwayat keputusan akan dikosongkan.", () => { appState.history = []; saveAllState(); refreshAllUI(); });
+    });
+
+    document.querySelectorAll(".refl-out-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".refl-out-btn").forEach((x) => x.className = "refl-out-btn bouncy-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#FFFDF7] border border-[#EFE6F5] text-inkMuted");
+        b.className = "refl-out-btn bouncy-btn px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#B5EAD7] text-[#184B39]";
+        selectedReflOutcome = b.dataset.val;
+      });
+    });
+    document.getElementById("saveReflBtn").addEventListener("click", () => {
+      const rec = appState.history.find((h) => h.id === activeReflId);
+      if (rec) {
+        rec.reflection = { outcome: selectedReflOutcome, note: document.getElementById("reflNoteInput").value.trim() };
+        appState.points += 15;
+        saveAllState(); refreshAllUI(); launchConfetti();
+        showToast("🌱 Refleksi tersimpan! +15 Poin Bonus!");
+      }
+      document.getElementById("reflectionModal").classList.add("hidden");
+    });
+    document.getElementById("closeReflModalBtn").addEventListener("click", () => document.getElementById("reflectionModal").classList.add("hidden"));
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appState.goals.unshift({ id: `g_${Date.now()}`, title: document.getElementById("goalTitleInput").value.trim(), category: document.getElementById("goalCategoryInput").value, progress: 0 });
+      document.getElementById("goalTitleInput").value = "";
+      saveAllState(); renderGoalsAndReminders();
+    });
+
+    document.getElementById("reminderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appState.reminders.unshift({ id: `r_${Date.now()}`, title: document.getElementById("remTitleInput").value.trim(), dueAt: document.getElementById("remDateInput").value, done: false });
+      document.getElementById("remTitleInput").value = "";
+      saveAllState(); renderGoalsAndReminders();
+      showToast("🔔 Pengingat dijadwalkan!");
+    });
+
+    document.getElementById("enableNotifBtn").addEventListener("click", async () => {
+      if (!("Notification" in window)) { showToast("Browser tidak mendukung notifikasi."); return; }
+      const p = await Notification.requestPermission();
+      showToast(p === "granted" ? "🔔 Notifikasi Browser aktif!" : "Izin notifikasi ditolak.");
+    });
+
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      appState.profile.name = document.getElementById("profileNameInput").value.trim() || "Sobat Timbangin";
+      appState.profile.grade = document.getElementById("profileGradeInput").value;
+      saveAllState(); showToast("💾 Profil tersimpan!");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      openConfirm("Reset semua data?", "Poin, riwayat, agenda, dan koneksi Spreadsheet akan dikembalikan ke awal.", () => {
+        localStorage.removeItem(STORAGE_KEY); location.reload();
+      });
+    });
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", () => document.getElementById("confirmModal").classList.add("hidden"));
+    document.getElementById("confirmOkBtn").addEventListener("click", () => { if (confirmCallback) confirmCallback(); document.getElementById("confirmModal").classList.add("hidden"); });
+
+    document.getElementById("mascotTap").addEventListener("click", () => {
+      setMascot("happy", "Ting-tong! Hubungkan Spreadsheet atau tambah jadwal di Kalender, nanti semua Pros & Cons otomatis muncul di timbangan!", "Tips Tiko 💡");
+    });
+
+    /* -------------------------------------------------------
+       INISIALISASI
+    -------------------------------------------------------- */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("agendaDateInput").value = todayIso;
+      loadLocalState();
+      updateOptionLabelsUI();
+      renderPriorityTriangle();
+      refreshAllUI();
+      initFirebaseCloud();
+    });
+  </script>
+</body>
+</html>
